@@ -2,10 +2,17 @@ from __future__ import annotations
 from dataclasses import asdict
 from pathlib import Path
 import json
+import os
+
 import pandas as pd
 
 from .strategy import build_orb_signals
-from .risk import build_position_plan
+from .risk import RiskConfig, build_position_plan
+
+
+def _env_float(name: str, default: float) -> float:
+    v = os.environ.get(name)
+    return float(v) if v is not None else default
 
 
 def run_backtest(candles: pd.DataFrame, cfg: dict) -> tuple[pd.DataFrame, dict]:
@@ -38,21 +45,24 @@ def run_backtest(candles: pd.DataFrame, cfg: dict) -> tuple[pd.DataFrame, dict]:
         slip = float(r["slippage_bps"]) / 10000.0
         entry = raw_entry * (1 + slip if side == "long" else 1 - slip)
 
+        risk_cfg = RiskConfig(
+            risk_fraction=_env_float("ORB_RISK_RISK_PER_TRADE", float(r["risk_per_trade"])),
+            leverage=_env_float("ORB_RISK_LEVERAGE", float(r["leverage"])),
+            max_leverage=_env_float("ORB_RISK_MAX_LEVERAGE", float(r["max_leverage"])),
+            reward_risk=_env_float("ORB_RISK_REWARD_RISK", float(s["reward_risk"])),
+            fee_rate=_env_float("ORB_RISK_TAKER_FEE_RATE", float(r["taker_fee_rate"])),
+            slippage_bps=_env_float("ORB_RISK_SLIPPAGE_BPS", float(r["slippage_bps"])),
+            quantity_step=_env_float("ORB_RISK_QUANTITY_STEP", float(r["quantity_step"])),
+            min_quantity=_env_float("ORB_RISK_MIN_QUANTITY", float(r["min_quantity"])),
+            max_margin_fraction=_env_float("ORB_RISK_MAX_MARGIN_FRACTION", float(r["max_margin_fraction"])),
+        )
         plan = build_position_plan(
             side=side,
             entry=entry,
             orb_high=float(row["orb_high"]),
             orb_low=float(row["orb_low"]),
             equity=equity,
-            risk_fraction=float(r["risk_per_trade"]),
-            leverage=float(r["leverage"]),
-            max_leverage=float(r["max_leverage"]),
-            reward_risk=float(s["reward_risk"]),
-            fee_rate=float(r["taker_fee_rate"]),
-            slippage_bps=float(r["slippage_bps"]),
-            quantity_step=float(r["quantity_step"]),
-            min_quantity=float(r["min_quantity"]),
-            max_margin_fraction=float(r["max_margin_fraction"]),
+            config=risk_cfg,
         )
         if plan is None:
             i += 1
