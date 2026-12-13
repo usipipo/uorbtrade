@@ -6,3 +6,11 @@ results/
 .pytest_cache/
 .idea/
 .vscode/
+user_data/data/uorbtrade.db
+user_data/backtest_results/
+user_data/data/
+user_data/logs/
+user_data/strategies/
+user_data/config/config_test.json
+!user_data/config/config.yaml
+!user_data/config/config_example.yaml

@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""
+Main entry point for uorbtrade CLI.
+"""
+
+import logging
+import sys
+
+
+from orb_bot import __version__
+from orb_bot.commands import Arguments
+from orb_bot.constants import DOCS_LINK
+from orb_bot.exceptions import ConfigurationError, OperationalException
+from orb_bot.system import asyncio_setup, print_version_info
+
+
+logger = logging.getLogger("uorbtrade")
+
+
+def main(sysargv: list[str] | None = None) -> None:
+    """
+    Main entry point - initiate the bot and start the CLI.
+    """
+    return_code: int | None = None
+    try:
+        asyncio_setup()
+        arguments = Arguments(sysargv)
+        args = arguments.get_parsed_arg()
+
+        # Call subcommand
+        if args.get("version") or args.get("version_main"):
+            print_version_info()
+            return_code = 0
+        elif "func" in args:
+            logger.info(f"uorbtrade {__version__}")
+            return_code = args["func"](args)
+        else:
+            # No subcommand was issued
+            raise OperationalException(
+                "Usage of uorbtrade requires a subcommand to be specified.\n"
+                "To run a backtest: `uorbtrade backtest [options...]`\n"
+                "To download data: `uorbtrade download-data [options...]`\n"
+                "To create config: `uorbtrade create-config [options...]`\n"
+                "To see the full list of options available, please use "
+                "`uorbtrade --help` or `uorbtrade <command> --help`."
+            )
+
+    except KeyboardInterrupt:
+        logger.info("SIGINT received, aborting ...")
+        return_code = 130
+    except ConfigurationError as e:
+        logger.error(
+            f"Configuration error: {e}\n"
+            f"Please make sure to review the documentation at {DOCS_LINK}."
+        )
+    except OperationalException as e:
+        logger.error(str(e))
+        return_code = 2
+    except Exception:
+        logger.exception("Fatal exception!")
+        return_code = 1
+    finally:
+        sys.exit(return_code)
+
+
+if __name__ == "__main__":
+    main()

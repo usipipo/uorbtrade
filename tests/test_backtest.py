@@ -1,5 +1,5 @@
 import pandas as pd
-from orb_bot.backtest import run_backtest
+from orb_bot.bot.backtest import run_backtest
 
 
 def make_trade_day():

@@ -3,11 +3,12 @@ from dataclasses import asdict
 from pathlib import Path
 import json
 import os
+from typing import Callable
 
 import pandas as pd
 
-from .strategy import build_orb_signals
-from .risk import RiskConfig, build_position_plan
+from orb_bot.config import load_strategy
+from orb_bot.risk import RiskConfig, build_position_plan
 
 
 def _env_float(name: str, default: float) -> float:
@@ -15,15 +16,38 @@ def _env_float(name: str, default: float) -> float:
     return float(v) if v is not None else default
 
 
-def find_signals(candles: pd.DataFrame, s: dict) -> pd.DataFrame:
-    return build_orb_signals(
-        candles,
-        timezone=s["timezone"],
-        range_start=s["range_start"],
-        range_candles=s["range_candles"],
-        session_start=s["session_start"],
-        require_body=s["require_bullish_bearish_body"],
+def find_signals(
+    candles: pd.DataFrame,
+    strategy_cfg: dict | None = None,
+) -> pd.DataFrame:
+    """
+    Ejecutar señalado usando la estrategia pluggable.
+
+    Args:
+        candles: DataFrame OHLCV normalizado
+        strategy_cfg: Diccionario con configuración de estrategia.
+            Si None, se usa la sección 'strategy' del config global.
+
+    Returns:
+        DataFrame con columnas de señal añadidas
+    """
+    # Cargar función de estrategia y parámetros
+    strat_func, strategy_params = load_strategy(
+        strategy_cfg=strategy_cfg if strategy_cfg else None,
     )
+
+    # Fusionar params: los del config pasan por encima de los defaults
+    merged_params = {**strategy_params}
+
+    # Ejecutar la función de señales compatibilidad con dos firmas:
+    # 1) func(candles, **kwargs)  → build_orb_signals (orb empaquetado)
+    # 2) func(candles, config_dict)  → orb_v1.build_signals (estrategia pluggable)
+    try:
+        # Intento 1: desempacar kwargs (estilo orb empaquetado)
+        return strat_func(candles, **merged_params)
+    except TypeError:
+        # Intento 2: pasar dict como segundo argumento (estilo orb_v1)
+        return strat_func(candles, merged_params)
 
 
 def enter_trade(
@@ -148,7 +172,15 @@ def compute_metrics(trades_df: pd.DataFrame, initial_equity: float) -> dict:
 
 
 def run_backtest(candles: pd.DataFrame, cfg: dict) -> tuple[pd.DataFrame, dict]:
-    s, r, b = cfg["strategy"], cfg["risk"], cfg["backtest"]
+    # Handle both old and new strategy config formats
+    s_raw = cfg["strategy"]
+    if isinstance(s_raw, dict) and s_raw.get("name") and "params" in s_raw:
+        # New format: {"name": "orb", "params": {...}}
+        s = s_raw["params"]
+    else:
+        # Old format: {"timezone": ..., "reward_risk": ..., ...}
+        s = s_raw
+    r, b = cfg["risk"], cfg["backtest"]
     df = find_signals(candles, s)
 
     equity = float(b["initial_equity"])

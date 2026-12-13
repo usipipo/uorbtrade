@@ -1,4 +1,4 @@
-from orb_bot.cli import main
+from orb_bot.__main__ import main
 
 if __name__ == "__main__":
     main()
