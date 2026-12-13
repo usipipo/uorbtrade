@@ -1,0 +1,101 @@
+{
+  "$schema": "https://aka.ms/codetour-schema",
+  "title": "uorbtrade Onboarding Tour",
+  "description": "Guided walkthrough of the ORB trading bot architecture, data flow, and key components for new contributors.",
+  "ref": "main",
+  "steps": [
+    {
+      "directory": "orb_bot",
+      "title": "Core Package: orb_bot/",
+      "description": "Main package containing all bot logic. Entry points: __main__.py (CLI), bot/telegram_bot.py (Telegram), bot/backtest.py (backtesting), strategy/ (signal generation)."
+    },
+    {
+      "file": "orb_bot/__main__.py",
+      "line": 1,
+      "title": "CLI Entry Point",
+      "description": "Freqtrade-style CLI dispatcher. Parses subcommands (create-config, download-data, backtest, new-strategy, run-telegram-bot) and routes to command modules in orb_bot/commands/."
+    },
+    {
+      "file": "orb_bot/config.py",
+      "line": 1,
+      "title": "Configuration Loader",
+      "description": "Loads config.yaml, merges with environment variables (UORBTRADE__ prefix), validates schema. Supports dual strategy format: legacy flat keys and new {name, params} structure. Auto-loads .env at import."
+    },
+    {
+      "file": "orb_bot/data.py",
+      "line": 1,
+      "title": "Data Layer",
+      "description": "OHLCV normalization (UTC→NY timezone), CSV load/save, CCXT download from Hyperliquid. Key functions: normalize_ohlcv(), load_candles(), fetch_ohlcv(). Handles timezone conversion via pandas tz_convert."
+    },
+    {
+      "file": "orb_bot/strategy/__init__.py",
+      "line": 1,
+      "title": "Strategy Package",
+      "description": "Packaged ORB strategy. Exports build_orb_signals() — calculates ORH/ORL from 3 NY candles (09:15/09:20/09:25), detects breakout by body close after 09:30, enforces 1 trade/session. Plugin system loads strategies from user_data/strategies/ by name."
+    },
+    {
+      "file": "orb_bot/risk.py",
+      "line": 1,
+      "title": "Risk & Position Sizing",
+      "description": "build_position_plan() computes qty from 1% equity risk budget including fees + slippage. qty = risk_budget / (unit_price_risk + cost_per_btc). Enforces max leverage cap (10x) via margin_fraction."
+    },
+    {
+      "file": "orb_bot/bot/backtest.py",
+      "line": 1,
+      "title": "Event-Driven Backtest Engine",
+      "description": "run_backtest() iterates candles chronologically. Entry at next candle open with slippage. Stop-first intrabar logic (conservative). Session-close flatten. Supports both legacy build_orb_signals() and plugin build_signals(candles, config)."
+    },
+    {
+      "file": "orb_bot/store.py",
+      "line": 1,
+      "title": "SQLite Persistence",
+      "description": "SQLite at user_data/data/uorbtrade.db. Tables: trades (each fill), backtest_runs (run metadata), trade_reports (D/W/M PnL aggregates). save_trade(), save_run(), save_report(), get_performance_summary()."
+    },
+    {
+      "file": "orb_bot/report.py",
+      "line": 1,
+      "title": "PnL Reporting (Daily/Weekly/Monthly)",
+      "description": "_period_report() groups trades by pd.Period (D/W/M) after tz_localize(None). Computes net_pnl, gross_pnl, win_rate, avg_win, avg_loss, max_dd, sharpe. save_trade_reports() writes to SQLite trade_reports table."
+    },
+    {
+      "file": "orb_bot/bot/telegram_bot.py",
+      "line": 1,
+      "title": "Telegram Bot (PTB v22)",
+      "description": "python-telegram-bot Application + CommandHandlers. Commands: /start, /status, /pause, /stop, /stopentry, /forceexit, /balance, /reload_config, /whitelist, /blacklist. Trade tickets published to channel_id with formatted markdown."
+    },
+    {
+      "file": "orb_bot/commands/arguments.py",
+      "line": 1,
+      "title": "CLI Command Dispatcher",
+      "description": "Arguments class builds all subcommands via _build_all_args(). Maps each subcommand to start_* functions in config_commands.py, data_commands.py, backtest_commands.py, strategy_commands.py, deploy_commands.py."
+    },
+    {
+      "file": "user_data/config/config.yaml",
+      "line": 1,
+      "title": "Main Configuration",
+      "description": "YAML config with sections: exchange, strategy, risk, telegram, runtime. Strategy uses plugin name (orb or orb_v1) with params override. Environment variables (UORBTRADE__SECTION__KEY) take precedence."
+    },
+    {
+      "file": "user_data/strategies/orb_v1/orb_v1.py",
+      "line": 1,
+      "title": "Example Plugin Strategy",
+      "description": "Template for custom strategies. Implements build_signals(candles, config_dict) delegating to orb_bot.strategy.build_orb_signals(). Provides strategy_name and strategy_version metadata for registration."
+    },
+    {
+      "file": "tests/test_strategy.py",
+      "line": 1,
+      "title": "Strategy Tests",
+      "description": "Tests ORH/ORL calculation, breakout detection, session filtering, signal columns. Uses synthetic NY-timestamped candles. Validates no-lookahead: signals use only completed candles."
+    },
+    {
+      "file": "orb_bot/bot/live.py",
+      "line": 1,
+      "title": "Live Trading Guard",
+      "description": "Intentionally raises RuntimeError. Live execution disabled until Hyperliquid metadata verified: stop/TP triggers, reduce-only, position mode, precision, emergency close. Do not remove without ADR."
+    },
+    {
+      "title": "Next Steps",
+      "description": "You now have the main anchors. Run `pytest -q` to verify tests pass. Try `uorbtrade --help` for CLI. Check `.env.example` for required env vars. Review ADRs in adr/ for architectural decisions."
+    }
+  ]
+}
