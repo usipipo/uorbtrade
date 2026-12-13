@@ -1,0 +1,883 @@
+﻿Aquí tienes el desglose completo de la estrategia de Ruptura de Rango de Apertura (Opening Range Breakout / ORB) presentada en el video, estructurado punto por punto.
+1. Fundamento
+La estrategia busca capturar el impulso direccional que suele generarse en los primeros minutos de la apertura de la sesión de Nueva York (9:30 a. m.), momento en el que entra un alto volumen y liquidez al mercado. La lógica detrás del enfoque es que las tres velas previas de 5 minutos (9:15, 9:20 y 9:25) delimitan una zona de equilibrio o consolidación inmediata antes del disparo de liquidez; cuando el precio rompe ese rango con cuerpo de vela tras la apertura, se asume que el flujo dominante del día ha tomado dirección y se opera a favor de esa ruptura.
+2. Preparación
+Antes de tomar cualquier operación, deben cumplirse estas condiciones previas:
+ * Mercado y símbolo: Seleccionar un activo líquido y volátil adecuado para rupturas intradía (en el video se mencionan futuros de oro, como MGC1, o índices como el Nasdaq).
+ * Temporalidad única: Configurar el gráfico en 5 minutos y trabajar exclusivamente en ese marco temporal.
+ * Horario y presencia: Estar frente al gráfico antes de las 9:15 a. m. para observar el cierre de las tres velas de 5 minutos anteriores a la apertura de Nueva York (9:30 a. m.).
+ * Reglas de riesgo y cuenta definidas: Tener claro el tamaño de posición (por ejemplo, número de contratos) y los límites de pérdida de la cuenta (especialmente si se opera en cuentas de fondeo o con drawdown máximo definido).
+3. Ejecución paso a paso
+ * Esperar las tres velas previas: Dejar que cierren las velas de 5 minutos correspondientes a las 9:15, 9:20 y 9:25 (previas a la apertura de las 9:30 a. m.).
+ * Marcar el rango: Identificar y trazar el punto más alto (máximo, incluyendo mechas) y el punto más bajo (mínimo, incluyendo mechas) abarcados por esas tres velas.
+ * Observar la ruptura post-apertura: A partir de las 9:30 a. m., esperar a que una vela rompa por encima del máximo o por debajo del mínimo del rango con cuerpo de vela (no solo con mecha).
+ * Ejecutar la orden a favor del quiebre: Si el quiebre es alcista con cuerpo de vela, buscar compra; si es bajista con cuerpo de vela, buscar venta.
+ * Colocar protección y objetivo: Definir el stop loss y el take profit al abrir la operación y dejar que el mercado se desarrolle sin intervenir manualmente.
+4. Reglas de entrada
+ * Cuándo actuar:
+   * Cuando se hayan completado las tres velas de 5 minutos previas a las 9:30 a. m. y el rango esté bien definido.
+   * Cuando el precio rompa el límite superior o inferior del rango con cierre de cuerpo de vela tras la apertura.
+   * Cuando la dirección de la ruptura coincida con el impulso de entrada de liquidez de la sesión.
+ * Cuándo NO actuar:
+   * Si el movimiento solo penetra el rango con mecha sin cerrar con cuerpo de vela fuera del rango.
+   * Si no se respeta el horario o se entra sin esperar el cierre de las velas correspondientes.
+   * Si el tamaño de posición excede lo que la cuenta o el drawdown permitido soportan.
+5. Gestión del riesgo
+En el video se plantea un enfoque directo y disciplinado para proteger el capital:
+ * Ubicación del stop loss: Se sugiere proteger el rango o ajustar el riesgo al tamaño de la cuenta y al número de contratos utilizados.
+ * Relación riesgo-beneficio: En los ejemplos mostrados se utiliza una relación 1:1 (arriesgar el mismo monto que se busca ganar, por ejemplo, $1,000 de riesgo frente a $1,000 de objetivo).
+ * Respeto a límites de cuenta: Ajustar el lotaje o número de contratos considerando el drawdown máximo permitido (por ejemplo, en el ejemplo de cuenta de $50,000 se menciona un drawdown máximo de $2,000).
+ * No mover ni cerrar por impulsos: Mantener el stop loss y el take profit establecidos para que la estadística y la disciplina de ejecución no se vean alteradas por emociones.
+6. Salida
+ * Objetivo alcanzado (Take Profit): Cerrar automáticamente cuando el precio llegue al objetivo fijado (en el video, 1:1). En el segundo ejemplo se muestra cómo el precio toca el take profit y luego retrocede, reforzando la importancia de no extender el objetivo por codicia.
+ * Invalidación (Stop Loss): Aceptar la pérdida si el mercado se gira y alcanza el nivel de protección.
+ * No salida anticipada por miedo: Evitar cerrar la operación en medio de un retroceso normal (como una mecha o un pullback dentro del rango) antes de que se cumpla el stop loss o el take profit.
+7. Ejemplos prácticos
+ * Ejemplo 1 — Venta en futuros del oro (MGC1, 5 min): Tras cerrarse las velas de las 9:15, 9:20 y 9:25 y marcarse el máximo y mínimo del rango, la apertura trae una ruptura bajista con cuerpo de vela. Se ejecuta una venta (10 contratos en el ejemplo), se protege el rango con stop loss y se fija un take profit 1:1. Durante el desarrollo, el precio retrocede dejando una mecha y luego continúa a la baja; al no cerrar por miedo durante el retroceso, la operación avanza a favor.
+ * Ejemplo 2 — Compra en el Nasdaq (5 min): Se delimita el rango de las tres velas previas a las 9:30 a. m. y el precio rompe al alza con cuerpo de vela. Se abre una compra (10 contratos) con stop loss ajustado al rango/cuenta y take profit 1:1. El precio sube, toca el take profit y enseguida retrocede, ilustrando por qué tomar el objetivo predefinido evita que una ganancia se devuelva.
+8. Errores frecuentes
+ * Entrar por simple mecha: Confundir un barrido de liquidez con mecha con un quiebre real con cuerpo de vela.
+ * Cerrar por miedo o mover el take profit por codicia: Cortar operaciones antes de tiempo ante retrocesos normales o alargar objetivos y ver cómo el precio se devuelve.
+ * Falta de disciplina y backtesting: Operar sin probar previamente la estrategia en el activo y horario elegidos, o sobreapalancarse sin considerar el drawdown máximo.
+ * Asumir resultados garantizados: Aunque el video presenta el método con tono promocional y casos favorables, en el trading real toda estrategia intradía tiene rachas perdedoras y requiere validación propia y control estricto del riesgo.
+¿Te gustaría que revisemos cómo adaptar este esquema a un activo o horario distinto, o que hagamos un ejercicio de cálculo de tamaño de posición y riesgo por operación?
+
+
+Procesó durante 38s
+
+
+Podemos convertir esta estrategia ORB (Opening Range Breakout) en un bot de trading completamente automatizado en Python, capaz de identificar el rango, detectar rupturas, abrir operaciones, calcular el riesgo, colocar Stop Loss y Take Profit y gestionar las operaciones sin intervención manual.
+
+
+Mi recomendación es implementarla como una estrategia de Freqtrade, aprovechando que ya has trabajado con Python, Freqtrade, futuros y temporalidad de 5 minutos. Así no necesitamos construir desde cero el motor de ejecución, la gestión de órdenes ni el sistema de backtesting.
+
+
+Pero hay algo importante: no debemos limitarnos a traducir las reglas del vídeo a código. Tenemos que convertirlas en condiciones matemáticas inequívocas para que el bot siempre tome las mismas decisiones ante las mismas circunstancias.
+
+
+### 1\. Arquitectura del bot
+
+
+Propongo dividir el sistema en seis módulos lógicos:
+
+
+1\. Captura de mercado
+
+
+Velas OHLCV de 5 minutos · Exchange · Zona horaria
+
+
+2\. Opening Range Detector
+
+
+Identificación de las tres velas y cálculo del máximo y mínimo
+
+
+3\. Breakout Engine
+
+
+Detección de ruptura alcista o bajista mediante cierre de vela
+
+
+4\. Risk Management
+
+
+Tamaño de posición · Stop Loss · Take Profit 1:1
+
+
+5\. Execution Engine
+
+
+Apertura, seguimiento y cierre de operaciones
+
+
+6\. Statistics & Monitoring
+
+
+Win rate · Profit Factor · Drawdown · Resultados diarios
+
+
+### 2\. Traducir la estrategia a condiciones matemáticas
+
+
+Primero debemos establecer el horario.
+
+
+La estrategia utiliza la apertura de Nueva York y las tres velas anteriores:
+
+
+| Vela | Horario Nueva York | Función                        |
+| ---- | ------------------ | ------------------------------ |
+| 1    | 09:15–09:20        | Primera vela del rango         |
+| 2    | 09:20–09:25        | Segunda vela                   |
+| 3    | 09:25–09:30        | Tercera vela                   |
+| 4    | 09:30–09:35        | Primera oportunidad de ruptura |
+
+
+El bot debe utilizar la zona horaria `America/New_York`, no una hora UTC fija.
+
+
+Esto es especialmente importante porque Nueva York cambia entre horario estándar y horario de verano.
+
+
+Cálculo del rango:
+
+
+ORH = \\max(H_1,H_2,H_3)ORL = \\min(L_1,L_2,L_3)
+
+
+Donde:
+
+
+* ORH: Opening Range High.
+
+
+* ORL: Opening Range Low.
+
+
+* H: máximo de cada vela.
+
+
+* L: mínimo de cada vela.
+
+
+![ORB Trading Strategy: A Practical Guide for Traders](https://images.openai.com/static-rsc-4/2sWgskz5snXjwrt8QbL0mdQYW57RzuR2sNgtwAy_XgfjVDixaCn-sBAxCi8whf6ORlMi5rk7H-8GfMCOVDlBt_gr0LlwaT1DU3lPmBidwZ-upRGiA6V8g9YsoDVWEZ-QAFXaawCY8Q6Uh-IXFMC0Ve24qEI5uaZbFsmIFEPiZmCyw6DsrkdyHBZ-GCx5KbHQ?purpose=fullsize)
+
+
+Condiciones de entrada:
+
+
+Compra:
+
+
+Close_t > ORH
+
+
+Venta:
+
+
+Close_t < ORL
+
+
+Además, exigiremos que el cierre anterior todavía estuviera dentro del rango o en su límite. Así detectamos el cruce y no entramos repetidamente mientras el precio permanece fuera.
+
+
+Una mecha que atraviesa el rango sin cerrar fuera no genera señal.
+
+
+### 3\. Implementación del detector ORB en Python
+
+
+Este sería el primer componente real de nuestro sistema.
+
+
+```python
+
+
+import pandas as pd
+import numpy as np
+
+
+def calculate_orb(dataframe):
+    """
+    Calcula Opening Range Breakout
+    utilizando las tres velas de 5m:
+    09:15, 09:20 y 09:25 Nueva York.
+    """
+
+
+    df = dataframe.copy()
+
+
+    # Convertir fechas UTC a horario de Nueva York
+    df["date"] = pd.to_datetime(df["date"], utc=True)
+
+
+    df["ny_date"] = (
+        df["date"]
+        .dt.tz_convert("America/New_York")
+    )
+
+
+    df["session_day"] = df["ny_date"].dt.date
+    df["hour"] = df["ny_date"].dt.hour
+    df["minute"] = df["ny_date"].dt.minute
+
+
+    # Identificar las tres velas del rango
+    range_mask = (
+        (df["hour"] == 9) &
+        (df["minute"].isin([15, 20, 25]))
+    )
+
+
+    # Calcular máximo y mínimo por sesión
+    df["orb_high"] = (
+        df["high"]
+        .where(range_mask)
+        .groupby(df["session_day"])
+        .transform("max")
+    )
+
+
+    df["orb_low"] = (
+        df["low"]
+        .where(range_mask)
+        .groupby(df["session_day"])
+        .transform("min")
+    )
+
+
+    # Verificar que existan exactamente 3 velas
+    range_count = (
+        range_mask.astype(int)
+        .groupby(df["session_day"])
+        .transform("sum")
+    )
+
+
+    df["orb_valid"] = range_count == 3
+
+
+    # Solo operar después de las 09:30
+    after_open = (
+        (df["hour"] > 9) |
+        (
+            (df["hour"] == 9) &
+            (df["minute"] >= 30)
+        )
+    )
+
+
+    # Detectar rupturas con cierre fuera del rango
+    previous_close = df["close"].shift(1)
+
+
+    df["long_candidate"] = (
+        df["orb_valid"] &
+        after_open &
+        (df["close"] > df["orb_high"]) &
+        (previous_close <= df["orb_high"]) &
+        (df["close"] > df["open"])
+    )
+
+
+    df["short_candidate"] = (
+        df["orb_valid"] &
+        after_open &
+        (df["close"] < df["orb_low"]) &
+        (previous_close >= df["orb_low"]) &
+        (df["close"] < df["open"])
+    )
+
+
+    # Solo la primera ruptura del día
+    candidate = (
+        df["long_candidate"] |
+        df["short_candidate"]
+    )
+
+
+    first_breakout = (
+        candidate.astype(int)
+        .groupby(df["session_day"])
+        .cumsum() == 1
+    )
+
+
+    df["enter_long"] = (
+        df["long_candidate"] & first_breakout
+    ).astype(int)
+
+
+    df["enter_short"] = (
+        df["short_candidate"] & first_breakout
+    ).astype(int)
+
+
+    return df
+```
+
+
+Este código es el detector inicial, no todavía una estrategia lista para producción. En particular, habrá que validar que las velas sean consecutivas y completas, que no haya datos faltantes y que el cambio de sesión no genere cruces falsos.
+
+
+También hay que tener en cuenta que Freqtrade ejecuta normalmente una señal de cierre de vela en la siguiente oportunidad de ejecución. No debemos simular que entramos al precio de cierre si el bot realmente entra después.
+
+
+### 4\. Gestión del Stop Loss y Take Profit
+
+
+Aquí debemos tomar una decisión importante.
+
+
+El vídeo habla de proteger el rango y utilizar una relación riesgo-beneficio 1:1, pero no establece una regla matemática única para ubicar el Stop Loss en todos los casos.
+
+
+Para nuestra primera versión propongo esta interpretación:
+
+
+Operación LONG
+
+
+![Intraday Trading Guide: Strategies & Screeners | Monkeytrade](https://images.openai.com/static-rsc-4/eiKlbs4q_ifJGQqHZWfwbyXqgBv-KdVGj7CG4WTFt5zZ-uyRYsnwrmZ_tTOvxOU0DCrDaS6oX7Pr4EWe7wyq4jZYVc-r27qkdQZ363GNSRg8i98roR6-_9ZSmwbWFXjff4QRLbw8Hcdiz7nV2SxG84xzpEhlRO5GPjq89tFpRmWx09v_uthc6EnuzPA6zo-X?purpose=fullsize)
+
+
+* Entrada: cierre de vela por encima de ORH.
+
+
+* Stop Loss: ORL.
+
+
+* Take Profit: entrada + distancia entre entrada y Stop Loss.
+
+
+    SL=ORLTP=Entry+(Entry-SL)
+
+
+    Operación SHORT
+
+
+    ![Automating Trading Strategies in MQL5 (Part 42): Session-Based Opening Range Breakout (ORB) System - MQL5 Articles](https://images.openai.com/static-rsc-4/Zby1UzXtKDwbciZiYSsPSAwfqqCUbrln45tDF32SWrLIVOt2mKunhNHpAlSpku61qY9B3ZEhHRm5ablOpWpyb1wIPsneLDKf0Y4N8rxCrQIPQGTCZR94jRUGkkA0tR4WFGJlKzzNZc_ECM4G2ZQFxRPqToZ4KGKGxG6RuRBFw5bwbUgpshFBSYPxeEUKyRCf?purpose=fullsize)
+
+
+* Entrada: cierre de vela por debajo de ORL.
+
+
+* Stop Loss: ORH.
+
+
+* Take Profit: entrada − distancia entre entrada y Stop Loss.
+
+
+    SL=ORHTP=Entry-(SL-Entry)
+
+
+Esto nos da un sistema simétrico de 1:1.
+
+
+Ejemplo numérico:
+
+
+Supongamos:
+
+
+| Parámetro         | Valor  |
+| ----------------- | ------ |
+| ORH               | 100.00 |
+| ORL               | 98.00  |
+| Entrada LONG      | 100.50 |
+| Stop Loss         | 98.00  |
+| Riesgo por unidad | 2.50   |
+| Take Profit       | 103.00 |
+
+
+Si el precio alcanza 103, ganamos 1R. Si alcanza 98, perdemos 1R.
+
+
+Hay que incorporar comisiones, spread, deslizamiento y financiación cuando corresponda. El objetivo neto no será exactamente 1:1 si los ignoramos.
+
+
+### 5\. Gestión monetaria automatizada
+
+
+No recomiendo utilizar una cantidad fija de contratos para todas las operaciones.
+
+
+El tamaño de posición debe depender de la distancia entre entrada y Stop Loss.
+
+
+La fórmula es:
+
+
+Riesgo_{\\$}=Capital \\times Riesgo\\%Cantidad=\\frac{Riesgo_{\\$}}{|Entrada-SL|}
+
+
+Para un contrato lineal cuyo PnL se calcula por unidad de activo, esta fórmula permite calcular la cantidad antes de aplicar las restricciones del exchange.
+
+
+Ejemplo:
+
+
+Simulación de gestión de capital
+
+
+### $10,000
+
+
+Capital de referencia
+
+
+Riesgo por operación
+
+
+0.5%
+
+
+Riesgo máximo
+
+
+### $50
+
+
+Riesgo-beneficio
+
+
+1:1
+
+
+Beneficio objetivo
+
+
+### $50
+
+
+También implementaría:
+
+
+* Máximo una operación por sesión.
+
+
+* Máxima pérdida diaria configurable.
+
+
+* Bloqueo de nuevas operaciones al alcanzar el límite diario.
+
+
+* Protección contra entradas duplicadas.
+
+
+* Verificación de que el Stop Loss esté colocado en el exchange.
+
+
+* Tamaño mínimo y precisión de contratos respetados.
+
+
+El apalancamiento no debe utilizarse para aumentar el riesgo permitido. Solo modifica el margen necesario para abrir la posición.
+
+
+### 6\. Integración con Freqtrade
+
+
+La estructura del proyecto podría quedar así:
+
+
+```text
+user_data/
+│
+├── strategies/
+│   └── ORBStrategy.py
+│
+├── data/
+│   └── historical_data/
+│
+├── backtest_results/
+│
+├── logs/
+│
+└── config.json
+```
+
+
+La estrategia tendría estas responsabilidades:
+
+
+| Componente Freqtrade   | Responsabilidad                         |
+| ---------------------- | --------------------------------------- |
+| populate_indicators()  | Calcular rango ORB                      |
+| populate_entry_trend() | Detectar ruptura                        |
+| populate_exit_trend()  | Gestionar señales de salida, si procede |
+| custom_stake_amount()  | Calcular tamaño de posición             |
+| leverage()             | Aplicar apalancamiento permitido        |
+| custom_stoploss()      | Gestionar Stop Loss dinámico            |
+| custom_exit()          | Gestionar Take Profit dinámico          |
+| order_filled()         | Registrar niveles de la operación       |
+
+
+Un detalle técnico importante: guardaremos ORH, ORL, dirección y riesgo de cada operación como datos asociados al trade. Así, aunque el bot se reinicie, podrá recuperar los niveles de protección.
+
+
+No utilizaría un Stop Loss porcentual fijo para esta estrategia, porque la distancia del rango cambia diariamente.
+
+
+### 7\. Backtesting: antes de arriesgar dinero
+
+
+Esta parte es fundamental. No vamos a asumir que la estrategia funciona porque el vídeo muestre dos operaciones ganadoras.
+
+
+Necesitamos probarla con datos históricos de 5 minutos.
+
+
+Mediría:
+
+
+| Métrica             | Qué queremos conocer                |
+| ------------------- | ----------------------------------- |
+| Win rate            | Porcentaje de operaciones ganadoras |
+| Profit Factor       | Beneficio bruto / pérdida bruta     |
+| Expectancy          | Ganancia esperada por operación     |
+| Max Drawdown        | Máxima caída del capital            |
+| Total trades        | Número de operaciones               |
+| Consecutive losses  | Racha máxima de pérdidas            |
+| Long vs Short       | Rendimiento por dirección           |
+| Session performance | Rendimiento por día y horario       |
+
+
+Con una relación 1:1, el porcentaje de aciertos de equilibrio teórico es 50%, antes de costes.
+
+
+También probaría distintas variantes:
+
+
+* ORB con tres velas de 5 minutos.
+
+
+* ORB con confirmación de volumen.
+
+
+* ORB con filtro de volatilidad.
+
+
+* Solo primera ruptura del día.
+
+
+* Diferentes activos y periodos históricos.
+
+
+No incorporaría todos esos filtros desde el principio. Primero probaríamos la estrategia original y después compararíamos cada modificación por separado.
+
+
+### 8\. Una consideración importante sobre el mercado
+
+
+Hay una diferencia que debemos resolver antes de construir el bot.
+
+
+La estrategia original utiliza instrumentos como:
+
+
+* MGC: Micro Gold Futures.
+
+
+* NQ: Nasdaq-100 Futures.
+
+
+Pero tu infraestructura anterior utilizaba Hyperliquid con BTC/USDC:USDC.
+
+
+No son mercados equivalentes:
+
+
+* Los futuros tradicionales tienen horarios de negociación y apertura de sesión definidos.
+
+
+* Bitcoin opera las 24 horas, los 7 días de la semana.
+
+
+* Podemos aplicar el horario ORB de Nueva York a Bitcoin, pero debemos demostrar estadísticamente que ese periodo tiene una ventaja real.
+
+
+Por tanto, no asumiría que los resultados del vídeo se trasladan automáticamente a BTC.
+
+
+### 9\. Plan de desarrollo
+
+
+Lo dividiría en cuatro fases:
+
+
+* Fase 1 — ORB Core
+
+
+    Implementar cálculo del rango, horario de Nueva York, detección de rupturas y señales LONG/SHORT.
+
+
+* Fase 2 — Risk Engine
+
+
+    Implementar tamaño de posición dinámico, SL estructural, TP 1:1, límites diarios y protección de capital.
+
+
+* Fase 3 — Backtesting y optimización
+
+
+    Ejecutar pruebas históricas, analizar estadísticas y comparar resultados sin introducir sesgo de anticipación (lookahead bias).
+
+
+* Fase 4 — Trading en vivo
+
+
+    Integración con el exchange, órdenes reales, recuperación tras reinicios, registros y monitorización.
+
+
+### 10\. Necesito confirmar una decisión para comenzar
+
+
+Ya conocemos la lógica. Ahora debemos definir dónde ejecutaremos el bot.
+
+
+1\. Motor de ejecución
+
+
+Freqtrade (recomendado, aprovechar nuestra infraestructura existente)
+
+
+Python independiente, sin Freqtrade
+
+
+2\. Mercado que operaremos
+
+
+BTC/USDC en Hyperliquid
+
+
+ETH/USDC en Hyperliquid
+
+
+MGC — Micro Gold Futures
+
+
+NQ — Nasdaq Futures
+
+
+3\. Riesgo por operación
+
+
+0.25%
+
+
+0.5%
+
+
+1%
+
+
+4\. Apalancamiento objetivo
+
+
+x1
+
+
+x5
+
+
+x10
+
+
+Confirmar arquitectura y comenzar desarrollo
+
+
+Mi objetivo es que terminemos con un bot reproducible, testeable y preparado para operar, no simplemente un script que detecte rupturas.
+
+
+Importante: no soy asesor financiero; primero validaremos la estrategia en histórico y simulación antes de considerar capital real.
+
+
+Construyamos el bot ORB con estas decisiones: motor python; mercado btc; riesgo por operación 1%; apalancamiento objetivo x10. Quiero comenzar la implementación completa en Python, con backtesting sin lookahead bias.
+
+
+Procesó durante 17s
+
+
+Perfecto. Vamos a desarrollar una implementación independiente de Freqtrade.
+
+
+Tomaré como mercado BTC perpetual en Hyperliquid, utilizando velas de 5 minutos y la apertura de Nueva York como referencia.
+
+
+Configuración inicial del proyecto
+
+
+Motor
+
+
+Python independiente
+
+
+Exchange
+
+
+Hyperliquid
+
+
+Instrumento
+
+
+BTC/USDC perpetual
+
+
+Temporalidad
+
+
+5 minutos
+
+
+Riesgo por operación
+
+
+1% del equity
+
+
+Apalancamiento máximo objetivo
+
+
+10x
+
+
+Relación riesgo-beneficio
+
+
+1:1
+
+
+Operaciones
+
+
+Máximo 1 por sesión
+
+
+Desarrollo inicial en modo paper
+
+
+Hay tres decisiones técnicas que voy a respetar desde el principio:
+
+
+* El bot no podrá utilizar información de velas futuras.
+
+
+* Una señal solo se conocerá cuando cierre la vela de ruptura; la entrada simulada será en la apertura de la siguiente vela.
+
+
+* El 1% se calculará sobre el equity actual, no sobre el capital inicial. El apalancamiento 10x será un límite de exposición, no el riesgo que se arriesgará.
+
+
+También mantendremos el Stop Loss en el extremo opuesto del rango y el Take Profit a una distancia equivalente desde la entrada. Es nuestra interpretación operativa inicial de la estrategia, no una regla universal del método ORB.
+
+
+### 11\. Primera versión del proyecto
+
+
+BTC ORB Hyperliquid — Python
+
+
+Versión 0.1 · Proyecto ZIP · 16 archivos + configuración
+
+
+Compilación y pruebas correctas
+
+
+* Motor ORB independiente.
+
+
+* Descarga de velas históricas mediante CCXT.
+
+
+* Gestión de riesgo dinámico.
+
+
+* Backtesting cronológico.
+
+
+* Comisiones y deslizamiento configurables.
+
+
+* Pruebas automatizadas.
+
+
+* Protección contra lookahead bias.
+
+
+     Descargar proyecto ZIP
+
+
+Validación realizada:
+
+
+4/4 pruebas superadas
+
+
+Python compileall correcto
+
+
+### 12\. Cómo ejecutarlo
+
+
+En Linux:
+
+
+```bash
+unzip BTC_ORB_Hyperliquid_Python_v0.1.zip
+cd orb_hyperliquid_bot
+
+
+python3 -m venv .venv
+source .venv/bin/activate
+
+
+pip install -r requirements.txt
+```
+
+
+Descargar histórico:
+
+
+```bash
+python main.py download \
+  --since 2025-01-01T00:00:00Z \
+  --until 2026-01-01T00:00:00Z
+```
+
+
+Ejecutar backtesting:
+
+
+```bash
+python main.py backtest
+```
+
+
+Los resultados aparecerán en:
+
+
+```text
+results/
+├── trades.csv
+└── metrics.json
+```
+
+
+### 13\. Lo que falta antes de operar dinero real
+
+
+Esta versión todavía no envía órdenes reales. He dejado bloqueada deliberadamente esa funcionalidad hasta verificar la integración de órdenes condicionadas de Hyperliquid.
+
+
+Los siguientes pasos serán:
+
+
+* Verificar el símbolo y las especificaciones reales del contrato BTC.
+
+
+* Validar la descarga de histórico y completar datos faltantes.
+
+
+* Incorporar financiación histórica (funding rates).
+
+
+* Implementar backtesting walk-forward y validación fuera de muestra.
+
+
+* Construir un ejecutor paper continuo con persistencia de operaciones.
+
+
+* Implementar las órdenes reales de entrada, SL y TP con protección ante fallos.
+
+
+Mi prioridad ahora sería conseguir un backtest fiable antes de optimizar parámetros. No quiero que terminemos con un bot que tenga resultados excelentes en histórico por errores de simulación.
+
+
+No soy asesor financiero; el 1% de riesgo y el apalancamiento 10x son los parámetros que has elegido, no garantías de limitar todas las pérdidas al 1%.
+
+
+Siguiente paso: ejecutar la descarga de datos históricos de BTC y revisar juntos el primer backtest, incluyendo las operaciones individuales, el Profit Factor y el Drawdown.
