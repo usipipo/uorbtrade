@@ -9,7 +9,7 @@ from .risk import build_position_plan
 
 
 def run_backtest(candles: pd.DataFrame, cfg: dict) -> tuple[pd.DataFrame, dict]:
-    s, r, b, e = cfg["strategy"], cfg["risk"], cfg["backtest"], cfg["exchange"]
+    s, r, b = cfg["strategy"], cfg["risk"], cfg["backtest"]
     df = build_orb_signals(
         candles,
         timezone=s["timezone"],
@@ -105,13 +105,11 @@ def run_backtest(candles: pd.DataFrame, cfg: dict) -> tuple[pd.DataFrame, dict]:
             exit_reason = "session_close"
 
         exit_slip = float(r["slippage_bps"]) / 10000.0
-        if exit_reason in ("stop", "stop_gap", "session_close"):
-            # Adverse exit slippage.
-            exit_price = exit_price * (1 - exit_slip if side == "long" else 1 + exit_slip)
-        elif exit_reason == "target_gap":
+        if exit_reason == "target_gap":
             # Conservative: do not grant favorable gap improvement.
             exit_price = plan.target * (1 - exit_slip if side == "long" else 1 + exit_slip)
         else:
+            # Adverse exit slippage (stop, stop_gap, session_close).
             exit_price = exit_price * (1 - exit_slip if side == "long" else 1 + exit_slip)
 
         direction = 1 if side == "long" else -1
