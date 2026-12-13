@@ -1,5 +1,7 @@
 from __future__ import annotations
 import json
+import os
+import tempfile
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
@@ -55,7 +57,19 @@ class SessionTracker:
             "trades_today": state.trades_today,
             "trades": [asdict(t) for t in state.trades],
         }
-        self.path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        # Atomic write: write to a temp file in the same directory, then rename.
+        # Prevents corrupting the state file if the process dies mid-write.
+        tmp_fd, tmp_name = tempfile.mkstemp(dir=str(self.path.parent), suffix=".tmp")
+        try:
+            with os.fdopen(tmp_fd, "w", encoding="utf-8") as f:
+                f.write(json.dumps(payload, indent=2))
+            os.replace(tmp_name, self.path)
+        except BaseException:
+            try:
+                os.unlink(tmp_name)
+            except FileNotFoundError:
+                pass
+            raise
 
     def add_trade(self, state: SessionState, trade: TradeRecord) -> SessionState:
         state.trades.append(trade)
