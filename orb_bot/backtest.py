@@ -50,6 +50,9 @@ def exit_trade(
     df: pd.DataFrame, entry_i: int, side: str, row: pd.Series,
     plan, entry_bar: pd.Series, entry: float, r: dict,
 ) -> dict:
+    direction = 1 if side == "long" else -1
+    exit_slip = float(r["slippage_bps"]) / 10000.0
+
     exit_i = None
     exit_price = None
     exit_reason = None
@@ -63,27 +66,22 @@ def exit_trade(
             break
 
         o, h, l = float(bar["open"]), float(bar["high"]), float(bar["low"])
-        if side == "long":
-            if o <= plan.stop:
-                exit_i, exit_price, exit_reason = j, o, "stop_gap"
-                break
-            if o >= plan.target:
-                exit_i, exit_price, exit_reason = j, o, "target_gap"
-                break
-            hit_sl, hit_tp = l <= plan.stop, h >= plan.target
-        else:
-            if o >= plan.stop:
-                exit_i, exit_price, exit_reason = j, o, "stop_gap"
-                break
-            if o <= plan.target:
-                exit_i, exit_price, exit_reason = j, o, "target_gap"
-                break
-            hit_sl, hit_tp = h >= plan.stop, l <= plan.target
 
-        if hit_sl:  # conservative if both SL and TP touched in same bar
+        # Gap on open: adverse gap triggers stop, favorable gap triggers target.
+        if direction * (o - plan.stop) <= 0:
+            exit_i, exit_price, exit_reason = j, o, "stop_gap"
+            break
+        if direction * (o - plan.target) >= 0:
+            exit_i, exit_price, exit_reason = j, o, "target_gap"
+            break
+
+        # Intra-bar: adverse price hits stop, favorable price hits target.
+        adverse_px = l if direction > 0 else h
+        favorable_px = h if direction > 0 else l
+        if direction * (adverse_px - plan.stop) <= 0:  # hit_sl
             exit_i, exit_price, exit_reason = j, plan.stop, "stop"
             break
-        if hit_tp:
+        if direction * (favorable_px - plan.target) >= 0:  # hit_tp
             exit_i, exit_price, exit_reason = j, plan.target, "target"
             break
 
@@ -96,15 +94,11 @@ def exit_trade(
         exit_price = float(df.iloc[last_i]["close"])
         exit_reason = "session_close"
 
-    exit_slip = float(r["slippage_bps"]) / 10000.0
-    if exit_reason == "target_gap":
-        # Conservative: do not grant favorable gap improvement.
-        exit_price = plan.target * (1 - exit_slip if side == "long" else 1 + exit_slip)
-    else:
-        # Adverse exit slippage (stop, stop_gap, session_close).
-        exit_price = exit_price * (1 - exit_slip if side == "long" else 1 + exit_slip)
+    # Apply adverse slippage on exit (never favorable). target_gap uses the
+    # target as the base price; everything else uses the observed exit price.
+    base = plan.target if exit_reason == "target_gap" else exit_price
+    exit_price = base * (1 - exit_slip * direction)
 
-    direction = 1 if side == "long" else -1
     gross = direction * (exit_price - entry) * plan.quantity
     fees = (entry + exit_price) * plan.quantity * float(r["taker_fee_rate"])
     net = gross - fees
