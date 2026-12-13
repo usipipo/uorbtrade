@@ -29,11 +29,11 @@ backtest:
   initial_equity: 10000.0
   start: null
   end: null
-  csv_path: "data/BTC_USDC_5m.csv"
-  output_dir: "results"
+  csv_path: "user_data/data/BTC_USDC_5m.csv"
+  output_dir: "user_data/backtest_results"
 
 runtime:
   mode: "paper"
   poll_seconds: 10
-  state_path: "data/paper_state.json"
+  state_path: "user_data/data/paper_state.json"
   log_level: "INFO"

@@ -15,15 +15,19 @@ Este proyecto es un bot de trading ORB (Opening Range Breakout) independiente de
   - `tracking.py` — `SessionTracker`: persiste estado de sesión (JSON) para agentes
 - `tests/` — pytest: test_strategy.py, test_risk.py, test_tracking.py
 - `adr/` — Architecture Decision Records (0001-0009, todos accepted)
-- `config.yaml` — exchange, strategy, risk, backtest, runtime
+- `user_data/config/config.yaml` — exchange, strategy, risk, backtest, runtime
+- `user_data/data/` — datos OHLCV (CSV descargados)
+- `user_data/backtest_results/` — resultados de backtest (trades.csv, metrics.json)
+- `user_data/logs/` — logs
+- `user_data/strategies/` — estrategias (reservado para futuro)
 - `uorbtrade_context.txt` — especificación original de la estrategia ORB
 
 ## Comandos
 
 ```bash
-.venv/bin/python -m pytest -q          # tests
-.venv/bin/python main.py download --since ... --until ...   # descargar OHLCV
-.venv/bin/python main.py backtest       # backtest -> results/
+.venv/bin/python -m pytest -q                    # tests
+.venv/bin/python main.py download --since ... --until ...   # descargar OHLCV a user_data/data/
+.venv/bin/python main.py backtest                 # backtest -> user_data/backtest_results/
 ```
 
 ## Reglas importantes

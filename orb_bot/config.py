@@ -19,7 +19,7 @@ class Config:
     def runtime(self): return self.raw["runtime"]
 
 
-def load_config(path: str = "config.yaml") -> Config:
+def load_config(path: str = "user_data/config/config.yaml") -> Config:
     with Path(path).open("r", encoding="utf-8") as f:
         raw = yaml.safe_load(f)
     cfg = Config(raw)
