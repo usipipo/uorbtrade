@@ -1,0 +1,43 @@
+# Example configuration for the ORB trading bot.
+# Copy this file to config.yaml and adjust values for your environment.
+# All risk values can also be overridden via ORB_RISK_* environment variables.
+
+exchange:
+  id: hyperliquid
+  symbol: "BTC/USDC:USDC"
+  timeframe: "5m"
+  default_type: "swap"
+  testnet: false
+
+strategy:
+  timezone: "America/New_York"
+  range_start: "09:15"
+  range_candles: 3
+  session_start: "09:30"
+  require_bullish_bearish_body: true
+  max_trades_per_session: 1
+  stop_mode: "opposite_range_edge"
+  reward_risk: 1.0
+
+risk:
+  risk_per_trade: 0.01
+  leverage: 10.0
+  max_leverage: 10.0
+  taker_fee_rate: 0.0005
+  slippage_bps: 2.0
+  quantity_step: 0.001
+  min_quantity: 0.001
+  max_margin_fraction: 0.95
+
+backtest:
+  initial_equity: 10000.0
+  start: null
+  end: null
+  csv_path: "user_data/data/BTC_USDC_5m.csv"
+  output_dir: "user_data/backtest_results"
+
+runtime:
+  mode: "paper"
+  poll_seconds: 10
+  state_path: "user_data/data/paper_state.json"
+  log_level: "INFO"
