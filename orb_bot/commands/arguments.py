@@ -11,6 +11,7 @@ from orb_bot.commands.config_commands import start_create_config, start_show_con
 from orb_bot.commands.data_commands import start_download_data, start_list_data
 from orb_bot.commands.deploy_commands import start_create_userdir
 from orb_bot.commands.backtest_commands import start_backtest
+from orb_bot.commands.trade_commands import start_trade
 from orb_bot.commands.strategy_commands import start_new_strategy, start_list_strategies
 
 # Default paths
@@ -136,6 +137,21 @@ class Arguments:
         )
         backtest_cmd.set_defaults(func=start_backtest)
         self._add_arguments(ARGS_BACKTEST, backtest_cmd)
+
+        # trade (continuous paper/live loop) — 'run' is an alias
+        trade_cmd = self._subparsers.add_parser(
+            "trade",
+            help="Continuous trading loop (paper or live)",
+        )
+        trade_cmd.set_defaults(func=start_trade)
+        self._add_arguments(ARGS_BACKTEST, trade_cmd)
+
+        run_cmd = self._subparsers.add_parser(
+            "run",
+            help="Alias for 'trade' — continuous trading loop",
+        )
+        run_cmd.set_defaults(func=start_trade)
+        self._add_arguments(ARGS_BACKTEST, run_cmd)
 
         # new-strategy
         new_strategy_cmd = self._subparsers.add_parser(

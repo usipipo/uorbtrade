@@ -1,13 +1,21 @@
 exchange:
-  id: hyperliquid
+  name: hyperliquid
+  key: ""           # API key for live trading
+  secret: ""        # API secret for live trading
+  password: ""      # API password (if needed by exchange)
   symbol: "BTC/USDC:USDC"
+  wallet_address: ""   # Hyperliquid wallet address (last 5 chars shown in notifications)
   timeframe: "5m"
   default_type: "swap"
   testnet: false
+  stake_currency: "USDC"
   order_types:
     entry: "limit"
     exit: "limit"
     stoploss: "market"
+  pair_whitelist: ["BTC/USDC:USDC"]  # Static whitelist (e.g., ["BTC/USDC:USDC", "ETH/USDC:USDC"])
+  pair_blacklist: []  # Static blacklist
+  pairlists: []       # Dynamic pairlists (e.g., [{"method": "VolumePairList", "config": {"number_assets": 30, "stake_currency": "USDC"}}])
 
 strategy:
   name: "orb"
@@ -44,6 +52,7 @@ backtest:
 
 runtime:
   mode: "paper"
+  dry_run: true
   poll_seconds: 10
   state_path: "user_data/data/paper_state.json"
   log_level: "INFO"
@@ -62,7 +71,7 @@ mode:
   market_type: "futures"
 
 telegram:
-  enabled: false
+  enabled: true
   token: ""
   chat_id: ""
   channel_id: ""

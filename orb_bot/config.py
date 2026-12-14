@@ -247,6 +247,28 @@ def validate_config(cfg: Config) -> None:
     if cfg.runtime["mode"] not in valid_modes:
         raise ValueError(f"Mode must be one of: {valid_modes}")
 
+    # ---- Live trading: exige credenciales de exchange ----
+    runtime_mode = cfg.runtime.get("mode", "paper")
+    trading_mode = m.get("trading_mode", "paper")
+    if runtime_mode == "live" and trading_mode == "live":
+        ex_cfg = cfg.raw.get("exchange", {})
+        exchange_name = ex_cfg.get("name", "hyperliquid")
+        if exchange_name == "hyperliquid":
+            if not ex_cfg.get("private_key") or not ex_cfg.get("wallet_address"):
+                raise ValueError(
+                    "Live trading on Hyperliquid requires exchange.private_key and "
+                    "exchange.wallet_address (set via .env UORBTRADE__EXCHANGE__PRIVATE_KEY "
+                    "and UORBTRADE__EXCHANGE__WALLET_ADDRESS)."
+                )
+        else:
+            has_key = bool(ex_cfg.get("key") or ex_cfg.get("api_key"))
+            has_secret = bool(ex_cfg.get("secret"))
+            if not (has_key and has_secret):
+                raise ValueError(
+                    f"Live trading on {exchange_name} requires exchange.key and "
+                    "exchange.secret."
+                )
+
     # ---- Market type ----
     valid_market_types = ("futures", "spot")
     if m.get("market_type", "futures") not in valid_market_types:

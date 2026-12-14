@@ -11,7 +11,9 @@ from orb_bot import __version__
 from orb_bot.commands import Arguments
 from orb_bot.constants import DOCS_LINK
 from orb_bot.exceptions import ConfigurationError, OperationalException
+from orb_bot.logging_config import setup_project_logger
 from orb_bot.system import asyncio_setup, print_version_info
+from orb_bot import initialize_bot, shutdown_bot
 
 
 logger = logging.getLogger("uorbtrade")
@@ -24,8 +26,20 @@ def main(sysargv: list[str] | None = None) -> None:
     return_code: int | None = None
     try:
         asyncio_setup()
+
+        # Parse CLI first so we know verbosity (freqtrade: setup_logging_pre
+        # runs early, then reconfigures with verbosity after parsing).
         arguments = Arguments(sysargv)
         args = arguments.get_parsed_arg()
+
+        # Configure project logging (stderr → captured by systemd journal/log files)
+        verbosity = int(args.get("verbosity", 1))
+        setup_project_logger(name="orb_bot", log_file="user_data/logs/orb_bot.log", verbosity=verbosity)
+
+        # Initialize bot (validates exchange, starts Telegram if enabled)
+        # Skip initialization for version command
+        if not (args.get("version") or args.get("version_main")):
+            initialize_bot()
 
         # Call subcommand
         if args.get("version") or args.get("version_main"):
@@ -60,6 +74,7 @@ def main(sysargv: list[str] | None = None) -> None:
         logger.exception("Fatal exception!")
         return_code = 1
     finally:
+        shutdown_bot()
         sys.exit(return_code)
 
 

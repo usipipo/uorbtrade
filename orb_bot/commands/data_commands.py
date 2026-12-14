@@ -6,8 +6,9 @@ import logging
 from pathlib import Path
 from typing import Any
 
-from orb_bot.data import fetch_historical_ohlcv, save_csv, load_csv
+from orb_bot.data import fetch_historical_ohlcv, save_csv, load_csv, validate_exchange_connection
 from orb_bot.config import load_config
+from orb_bot.pairlist import load_pairlist, dynamic_expand_pairlist
 
 logger = logging.getLogger(__name__)
 
@@ -19,19 +20,30 @@ def start_download_data(args: dict[str, Any]) -> None:
         config_path = config_path[0]
 
     cfg = load_config(config_path)
+    config_dict = cfg.raw
 
-    # Get pairs - use CLI arg or config default
+    # Validate exchange connection and get exchange instance
+    try:
+        exchange = validate_exchange_connection(config_dict)
+    except Exception as e:
+        logger.error(f"Failed to connect to exchange: {e}")
+        return
+
+    # Get pairs - use CLI arg, or load from pairlist config
     pairs = args.get("pairs")
     if pairs is None:
-        pairs = [cfg.exchange["symbol"]]
+        # Load pairlist from config (static or dynamic)
+        pairlist = load_pairlist(config_dict, exchange)
+        pairs = pairlist.gen_pairlist()
+        if not pairs:
+            logger.warning("No pairs found in pairlist. Check config.")
+            return
+        logger.info(f"Using pairs from pairlist ({pairlist.name}): {pairs}")
     elif isinstance(pairs, str):
         pairs = [pairs]
 
-    # Get exchange
-    exchange_id = args.get("exchange", cfg.exchange["id"])
-
     # Get timeframes
-    timeframes = args.get("timeframes", [cfg.exchange["timeframe"]])
+    timeframes = args.get("timeframes", [config_dict.get("exchange", {}).get("timeframe", "5m")])
 
     # Get timerange
     timerange = args.get("timerange")
@@ -58,15 +70,14 @@ def start_download_data(args: dict[str, Any]) -> None:
 
     for pair in pairs:
         for timeframe in timeframes:
-            logger.info(f"Downloading {pair} {timeframe} from {exchange_id}...")
+            logger.info(f"Downloading {pair} {timeframe} from {exchange.name}...")
             try:
                 df = fetch_historical_ohlcv(
-                    exchange_id=exchange_id,
+                    exchange=exchange,
                     symbol=pair,
                     timeframe=timeframe,
                     since_iso=since_iso,
                     until_iso=until_iso,
-                    testnet=cfg.exchange.get("testnet", False),
                 )
 
                 if df.empty:

@@ -1,5 +1,9 @@
 # uorbtrade — BTC/USDC Hyperliquid ORB Trading Bot
 
+<p align="center">
+  <img src="public/logo_uorbtrade.png" alt="uorbtrade logo" width="260"/>
+</p>
+
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![Tests](https://img.shields.io/badge/tests-passing-green.svg)]()

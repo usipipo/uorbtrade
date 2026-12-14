@@ -22,6 +22,7 @@ from orb_bot.store import (
     save_run,
     save_report,
     get_performance_summary,
+    get_period_report,
 )
 from orb_bot.bot.backtest import run_backtest, compute_metrics
 from orb_bot.data import load_csv
@@ -72,6 +73,18 @@ def _run_sync(coro):
         loop = asyncio.new_event_loop()
         asyncio.set_event_loop(loop)
     return loop.run_until_complete(coro)
+
+
+# ---------------------------------------------------------------------------
+# Wallet privacy helper
+# ---------------------------------------------------------------------------
+
+def _wallet_suffix(wallet_address: str | None) -> str:
+    """Return the last 5 characters of a wallet address, or '?????' if missing."""
+    if not wallet_address:
+        return "?????"
+    w = str(wallet_address).strip()
+    return w[-5:] if len(w) >= 5 else w
 
 
 # ---------------------------------------------------------------------------
@@ -144,6 +157,21 @@ def _cmd_forceexit(trade_id: str = "all") -> str:
         "command received. "
         "ORB bot tracks trades in SQLite; use /status to verify."
     )
+
+
+def _cmd_daily() -> str:
+    """Devuelve reporte diario de PnL."""
+    return get_period_report("D")
+
+
+def _cmd_weekly() -> str:
+    """Devuelve reporte semanal de PnL."""
+    return get_period_report("W")
+
+
+def _cmd_monthly() -> str:
+    """Devuelve reporte mensual de PnL."""
+    return get_period_report("M")
 
 
 def _cmd_whitelist(pairs: str = "") -> str:
@@ -227,6 +255,69 @@ def _format_trade_ticket(
     return header + "\n".join(fields)
 
 
+def format_entry_text(
+    *,
+    pair: str,
+    side: str,
+    entry: float,
+    stop: float,
+    target: float,
+    size_btc: float,
+    leverage: float,
+    wallet_suffix: str,
+    timestamp: str,
+) -> str:
+    """Entry notification text in freqtrade style, ORB-focused."""
+    side_emoji = "🟢" if side == "long" else "🔴"
+    side_txt = "LONG" if side == "long" else "SHORT"
+    return (
+        f"🚀 *UORBTRADE ENTRY*\n"
+        f"Pair: `{pair}`\n"
+        f"Side: `{side_txt}` {side_emoji}\n"
+        f"Direction: {side_txt} ({leverage:.0f}x)\n"
+        f"Entry: `${entry:,.2f}`\n"
+        f"Stop: `${stop:,.2f}`\n"
+        f"Target: `${target:,.2f}`\n"
+        f"Amount: `{size_btc:,.3f} BTC`\n"
+        f"Profit: `0.00%`\n"
+        f"Wallet: `****{wallet_suffix}`\n"
+        f"Time: `{timestamp}`"
+    )
+
+
+def format_exit_text(
+    *,
+    pair: str,
+    side: str,
+    entry: float,
+    exit_price: float,
+    pnl_usdc: float,
+    pnl_pct: float,
+    reason: str,
+    size_btc: float,
+    duration_min: int,
+    wallet_suffix: str,
+    timestamp: str,
+) -> str:
+    """Exit notification text in freqtrade style, ORB-focused."""
+    side_emoji = "🟢" if side == "long" else "🔴"
+    side_txt = "LONG" if side == "long" else "SHORT"
+    pnl_sign = "+" if pnl_usdc >= 0 else "-"
+    return (
+        f"📤 *UORBTRADE EXIT*\n"
+        f"Pair: `{pair}`\n"
+        f"Side: `{side_txt}` {side_emoji}\n"
+        f"Exit Reason: `{reason.upper()}` 🛑\n"
+        f"Entry: `${entry:,.2f}`\n"
+        f"Exit Rate: `${exit_price:,.2f}`\n"
+        f"PnL: `${pnl_sign}{abs(pnl_usdc):,.2f}` ({pnl_sign}{abs(pnl_pct):.2f}%)\n"
+        f"Duration: `{duration_min} min`\n"
+        f"Amount: `{size_btc:,.3f} BTC`\n"
+        f"Wallet: `****{wallet_suffix}`\n"
+        f"Time: `{timestamp}`"
+    )
+
+
 # ---------------------------------------------------------------------------
 # Command handlers (pure functions — no AIogram dependencies)
 # Estos son callbacks que reciben (update, context) de PTB
@@ -281,6 +372,21 @@ async def cmd_balance_handler(update: Update, context):
     """Handler para /balance (y /balancefull)."""
     full = context.args and context.args[0] == "full"
     await update.message.reply_text(_cmd_balance(full), parse_mode="Markdown")
+
+
+async def cmd_daily_handler(update: Update, context):
+    """Handler para /daily."""
+    await update.message.reply_text(_cmd_daily(), parse_mode="Markdown")
+
+
+async def cmd_weekly_handler(update: Update, context):
+    """Handler para /weekly."""
+    await update.message.reply_text(_cmd_weekly(), parse_mode="Markdown")
+
+
+async def cmd_monthly_handler(update: Update, context):
+    """Handler para /monthly."""
+    await update.message.reply_text(_cmd_monthly(), parse_mode="Markdown")
 
 
 async def cmd_unknown_handler(update: Update, context):
@@ -363,12 +469,105 @@ def run_telegram_bot():
         application.add_handler(CommandHandler("reload_config", cmd_reload_config_handler))
         application.add_handler(CommandHandler("balance", cmd_balance_handler))
         application.add_handler(CommandHandler("balancefull", cmd_balance_handler))
+        application.add_handler(CommandHandler("daily", cmd_daily_handler))
+        application.add_handler(CommandHandler("weekly", cmd_weekly_handler))
+        application.add_handler(CommandHandler("monthly", cmd_monthly_handler))
         application.add_handler(MessageHandler(filters.COMMAND, cmd_unknown_handler))
 
-        # Iniciar polling (bloqueante)
-        application.run_polling(skip_updates=True)
+        # Iniciar polling en un event loop propio del hilo.
+        # run_polling() no funciona en hilos secundarios (llama a
+        # set_wakeup_fd, solo permitido en el main thread), así que
+        # inicializamos/arrancamos la aplicación manualmente.
+        async def _poll_forever():
+            await application.initialize()
+            await application.start()
+            await application.updater.start_polling(drop_pending_updates=True)
+            while True:
+                await asyncio.sleep(3600)
+
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+        loop.run_until_complete(_poll_forever())
     except KeyboardInterrupt:
         print("🛑 Telegram bot stopped.")
     except Exception as e:
         print(f"❌ Error starting Telegram bot: {e}")
         raise
+
+
+def send_telegram_error(text: str) -> bool:
+    """Send an error message to the configured Telegram chat.
+
+    Used for startup failures before the polling loop is running.
+    Returns True if the message was sent, False if Telegram is not configured.
+    """
+    token = _get_bot_token()
+    cfg = load_config()
+    chat_id = cfg.raw.get("telegram", {}).get("chat_id")
+    if not token or token == "YOUR_TELEGRAM_BOT_TOKEN_HERE":
+        logger.debug("Telegram not configured — skipping error message")
+        return False
+    if not chat_id:
+        logger.debug("No Telegram chat_id — skipping error message")
+        return False
+    try:
+        bot = Bot(token=token)
+        asyncio.run(bot.send_message(chat_id=chat_id, text=text, parse_mode="Markdown"))
+        logger.info(f"Telegram error message sent to chat {chat_id}")
+        return True
+    except Exception as e:
+        logger.error(f"Failed to send Telegram error message: {e}")
+        return False
+
+
+def send_telegram_message(text: str) -> bool:
+    """Send a plain message to the configured Telegram chat.
+
+    Used for startup, entry, exit and warning notifications.
+    Returns True if the message was sent, False if Telegram is not configured.
+    """
+    token = _get_bot_token()
+    cfg = load_config()
+    chat_id = cfg.raw.get("telegram", {}).get("chat_id")
+    if not token or token == "YOUR_TELEGRAM_BOT_TOKEN_HERE":
+        logger.debug("Telegram not configured — skipping message")
+        return False
+    if not chat_id:
+        logger.debug("No Telegram chat_id — skipping message")
+        return False
+    try:
+        bot = Bot(token=token)
+        asyncio.run(bot.send_message(chat_id=chat_id, text=text, parse_mode="Markdown"))
+        logger.info(f"Telegram message sent to chat {chat_id}")
+        return True
+    except Exception as e:
+        logger.error(f"Failed to send Telegram message: {e}")
+        return False
+
+
+def send_telegram_photo(text: str, image_path: str) -> bool:
+    """Send a notification photo with caption to the configured Telegram chat.
+
+    Used for entry/exit cards generated by ``telegram_images``.
+    Returns True if the photo was sent, False if Telegram is not configured.
+    """
+    token = _get_bot_token()
+    cfg = load_config()
+    chat_id = cfg.raw.get("telegram", {}).get("chat_id")
+    if not token or token == "YOUR_TELEGRAM_BOT_TOKEN_HERE":
+        logger.debug("Telegram not configured — skipping photo")
+        return False
+    if not chat_id:
+        logger.debug("No Telegram chat_id — skipping photo")
+        return False
+    try:
+        bot = Bot(token=token)
+        with open(image_path, "rb") as photo:
+            asyncio.run(
+                bot.send_photo(chat_id=chat_id, photo=photo, caption=text, parse_mode="Markdown")
+            )
+        logger.info(f"Telegram photo sent to chat {chat_id}")
+        return True
+    except Exception as e:
+        logger.error(f"Failed to send Telegram photo: {e}")
+        return False

@@ -1,0 +1,30 @@
+[Unit]
+Description=UORBtrade ORB Trading Bot (Hyperliquid BTC/USDC perpetual)
+Documentation=https://github.com/mowgli/uorbtrade
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=mowgli
+Group=mowgli
+WorkingDirectory=/home/mowgli/uorbtrade
+EnvironmentFile=/home/mowgli/uorbtrade/.env
+Environment=PYTHONUNBUFFERED=1
+# Continuous trading loop (paper/demo by default; live only when runtime.mode=live
+# AND mode.trading_mode=live, with credentials present). Restart on failure.
+ExecStart=/home/mowgli/uorbtrade/.venv/bin/python main.py trade
+Restart=on-failure
+RestartSec=30
+StandardOutput=append:/var/log/uorbtrade/uorbtrade-stdout.log
+StandardError=append:/var/log/uorbtrade/uorbtrade-stderr.log
+
+# Security hardening (mirrors /etc/systemd/system/freqtrade.service)
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=false
+ProtectSystem=full
+ReadWritePaths=/home/mowgli/uorbtrade /var/log/uorbtrade
+
+[Install]
+WantedBy=multi-user.target

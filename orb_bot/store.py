@@ -183,3 +183,43 @@ def get_performance_summary(db_path: str = "user_data/data/uorbtrade.db") -> str
         lines.append(f"{side_str} | {float(entry_price):.2f} | {float(exit_price):.2f} | {pnl_str} | {pct_str} | {ts_part}")
 
     return "\n".join(lines)
+
+
+def get_period_report(freq: str, db_path: str = "user_data/data/uorbtrade.db") -> str:
+    """Get a formatted period report (daily/weekly/monthly) from SQLite.
+
+    Args:
+        freq: "D" for daily, "W" for weekly, "M" for monthly
+        db_path: Path to SQLite database
+
+    Returns:
+        Formatted string with the report
+    """
+    freq_map = {"D": "daily", "W": "weekly", "M": "monthly"}
+    freq_label = freq_map.get(freq, freq)
+
+    conn = sqlite3.connect(db_path)
+    rows = conn.execute(
+        """
+        SELECT period, trades, net_pnl_usdc, win_rate_pct, wins
+        FROM trade_reports
+        WHERE freq = ?
+        ORDER BY period DESC
+        """,
+        (freq,),
+    ).fetchall()
+    conn.close()
+
+    if not rows:
+        return f"No {freq_label} report data found in database."
+
+    lines = [f"📊 *ORB {freq_label.capitalize()} Report*"]
+    lines.append("")
+    for period, trades, net_pnl, win_rate, wins in rows:
+        pnl_str = f"{net_pnl:.2f} USDC"
+        lines.append(
+            f"`{period}` | Trades: {trades} | PnL: {pnl_str} | "
+            f"Win Rate: {win_rate:.1f}% | Wins: {wins}"
+        )
+
+    return "\n".join(lines)
