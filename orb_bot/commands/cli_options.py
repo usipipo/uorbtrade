@@ -94,6 +94,11 @@ AVAILABLE_CLI_OPTIONS: dict[str, dict[str, Any]] = {
         "type": str,
         "default": None,
     },
+    "all_pairs": {
+        "cli": ["--all-pairs"],
+        "help": "Run backtest for all pairs in exchange.pair_whitelist",
+        "action": "store_true",
+    },
     "strategy": {
         "cli": ["-s", "--strategy"],
         "help": "Strategy name to use",

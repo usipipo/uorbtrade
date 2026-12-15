@@ -34,6 +34,7 @@ import pandas as pd
 
 from orb_bot.data import normalize_ohlcv
 from orb_bot.bot.backtest import find_signals
+from orb_bot.bot.pair_state import get_pairs
 from orb_bot.risk import RiskConfig, build_position_plan
 from orb_bot.store import save_trade
 from orb_bot.logging_config import LOGFORMAT, LOG_MAX_BYTES, LOG_BACKUP_COUNT
@@ -460,6 +461,7 @@ def run_live(exchange, pairs: list[str], cfg, is_live: bool = False,
     )
 
     while True:
+        pairs = get_pairs()
         for pair in pairs:
             try:
                 _process_pair(exchange, pair, timeframe, strategy_cfg, risk_cfg,

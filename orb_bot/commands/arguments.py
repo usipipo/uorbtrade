@@ -53,6 +53,7 @@ ARGS_LIST_DATA = [
 ARGS_BACKTEST = [
     "config",
     "csv",
+    "all_pairs",
     "strategy",
     "strategy_path",
     "timerange",

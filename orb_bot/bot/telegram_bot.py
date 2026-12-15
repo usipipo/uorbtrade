@@ -17,6 +17,7 @@ from telegram.ext import (
 )
 
 from orb_bot.config import load_config
+from orb_bot.bot.pair_state import add_pair, remove_pair, get_pairs
 from orb_bot.store import (
     save_trade,
     save_run,
@@ -215,6 +216,25 @@ def _cmd_balance(full: bool = False) -> str:
     )
 
 
+def _cmd_addpair(pair: str = "") -> str:
+    """Agregar un par a pair_whitelist (uso: /addpair SYMBOL)."""
+    ok, msg = add_pair(pair)
+    return f"✅ {msg}" if ok else f"⚠️ {msg}"
+
+
+def _cmd_removepair(pair: str = "") -> str:
+    """Quitar un par de pair_whitelist (uso: /removepair SYMBOL)."""
+    if not pair.strip():
+        pairs = get_pairs()
+        return (
+            "ℹ️ *Pares configurados*\n" + "\n".join(f"• `{p}`" for p in pairs)
+            if pairs
+            else "ℹ️ No hay pares configurados."
+        )
+    ok, msg = remove_pair(pair)
+    return f"✅ {msg}" if ok else f"⚠️ {msg}"
+
+
 def _format_trade_ticket(
     side: str,
     entry_price: float,
@@ -374,6 +394,18 @@ async def cmd_balance_handler(update: Update, context):
     await update.message.reply_text(_cmd_balance(full), parse_mode="Markdown")
 
 
+async def cmd_addpair_handler(update: Update, context):
+    """Handler para /addpair SYMBOL."""
+    pair = " ".join(context.args) if context.args else ""
+    await update.message.reply_text(_cmd_addpair(pair), parse_mode="Markdown")
+
+
+async def cmd_removepair_handler(update: Update, context):
+    """Handler para /removepair SYMBOL."""
+    pair = " ".join(context.args) if context.args else ""
+    await update.message.reply_text(_cmd_removepair(pair), parse_mode="Markdown")
+
+
 async def cmd_daily_handler(update: Update, context):
     """Handler para /daily."""
     await update.message.reply_text(_cmd_daily(), parse_mode="Markdown")
@@ -469,6 +501,8 @@ def run_telegram_bot():
         application.add_handler(CommandHandler("reload_config", cmd_reload_config_handler))
         application.add_handler(CommandHandler("balance", cmd_balance_handler))
         application.add_handler(CommandHandler("balancefull", cmd_balance_handler))
+        application.add_handler(CommandHandler("addpair", cmd_addpair_handler))
+        application.add_handler(CommandHandler("removepair", cmd_removepair_handler))
         application.add_handler(CommandHandler("daily", cmd_daily_handler))
         application.add_handler(CommandHandler("weekly", cmd_weekly_handler))
         application.add_handler(CommandHandler("monthly", cmd_monthly_handler))

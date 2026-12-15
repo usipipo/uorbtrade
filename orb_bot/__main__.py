@@ -13,7 +13,7 @@ from orb_bot.constants import DOCS_LINK
 from orb_bot.exceptions import ConfigurationError, OperationalException
 from orb_bot.logging_config import setup_project_logger
 from orb_bot.system import asyncio_setup, print_version_info
-from orb_bot import initialize_bot, shutdown_bot
+from orb_bot import shutdown_bot
 
 
 logger = logging.getLogger("uorbtrade")
@@ -35,11 +35,6 @@ def main(sysargv: list[str] | None = None) -> None:
         # Configure project logging (stderr → captured by systemd journal/log files)
         verbosity = int(args.get("verbosity", 1))
         setup_project_logger(name="orb_bot", log_file="user_data/logs/orb_bot.log", verbosity=verbosity)
-
-        # Initialize bot (validates exchange, starts Telegram if enabled)
-        # Skip initialization for version command
-        if not (args.get("version") or args.get("version_main")):
-            initialize_bot()
 
         # Call subcommand
         if args.get("version") or args.get("version_main"):
