@@ -68,6 +68,8 @@ ARGS_NEW_STRATEGY = ["strategy", "strategy_path", "template"]
 
 ARGS_LIST_STRATEGIES = ["strategy_path", "print_one_column"]
 
+ARGS_TRADE = ["config", "dry_run"]
+
 
 class Arguments:
     """
@@ -145,14 +147,14 @@ class Arguments:
             help="Continuous trading loop (paper or live)",
         )
         trade_cmd.set_defaults(func=start_trade)
-        self._add_arguments(ARGS_BACKTEST, trade_cmd)
+        self._add_arguments(ARGS_TRADE, trade_cmd)
 
         run_cmd = self._subparsers.add_parser(
             "run",
             help="Alias for 'trade' — continuous trading loop",
         )
         run_cmd.set_defaults(func=start_trade)
-        self._add_arguments(ARGS_BACKTEST, run_cmd)
+        self._add_arguments(ARGS_TRADE, run_cmd)
 
         # new-strategy
         new_strategy_cmd = self._subparsers.add_parser(

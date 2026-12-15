@@ -88,6 +88,11 @@ AVAILABLE_CLI_OPTIONS: dict[str, dict[str, Any]] = {
         "default": "csv",
         "choices": ["csv", "json", "feather", "parquet"],
     },
+    "dry_run": {
+        "cli": ["--dry-run"],
+        "help": "Force dry-run mode (no real orders). Cannot disable dry_run from CLI.",
+        "action": "store_true",
+    },
     "csv": {
         "cli": ["--csv"],
         "help": "CSV file for backtest",

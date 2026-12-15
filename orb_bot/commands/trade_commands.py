@@ -36,7 +36,8 @@ def start_trade(args: dict[str, Any]) -> None:
     # ---- 1. Modo de operación desde config.yaml ----
     runtime_mode = str(cfg.runtime.get("mode", "paper"))      # paper | live | demo
     trading_mode = str(cfg.mode.get("trading_mode", "paper"))  # paper | live
-    dry_run = bool(cfg.runtime.get("dry_run", True))
+    # CLI --dry-run fuerza simulación (seguridad): no puede desactivar dry_run.
+    dry_run = bool(cfg.runtime.get("dry_run", True)) or bool(args.get("dry_run", False))
 
     is_live = runtime_mode == "live" and trading_mode == "live"
     is_demo = runtime_mode in ("demo", "paper") or trading_mode in ("demo", "paper")

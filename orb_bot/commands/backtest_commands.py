@@ -28,6 +28,29 @@ def _pair_csv_path(pair: str, datadir: str = "user_data/data") -> Path:
     return Path(datadir) / f"{safe}_5m.csv"
 
 
+def _persist_trades_to_sqlite(trades, metrics) -> None:
+    """Guarda métricas y trades del backtest en SQLite (compartido por ambos modos)."""
+    save_run(metrics)
+    for _, row in trades.iterrows():
+        save_trade({
+            "exit_time_utc": str(row.get("exit_time_utc", "")),
+            "side": str(row.get("side", "")),
+            "entry": float(row.get("entry", 0)),
+            "exit": float(row.get("exit", 0)),
+            "net_pnl_usdc": float(row.get("net_pnl_usdc", 0)),
+            "gross_pnl_usdc": float(row.get("gross_pnl_usdc", 0)),
+            "fees_usdc": float(row.get("fees_usdc", 0)),
+            "quantity_btc": float(row.get("quantity_btc", 0)),
+            "notional_usdc": float(row.get("notional_usdc", 0)),
+            "margin_estimate_usdc": float(row.get("margin_estimate_usdc", 0)),
+            "risk_budget_usdc": float(row.get("risk_budget_usdc", 0)),
+            "estimated_initial_risk_usdc": float(row.get("estimated_initial_risk_usdc", 0)),
+            "exit_reason": str(row.get("exit_reason", "")),
+            "equity_after": float(row.get("equity_after", 0)),
+            "timestamp": str(row.get("timestamp", "")),
+        })
+
+
 def _run_single_pair_backtest(
     pair: str, candles, cfg: dict, output_dir: str, datadir: str,
 ) -> dict | None:
@@ -39,26 +62,7 @@ def _run_single_pair_backtest(
         save_backtest(trades, metrics, str(pair_outdir))
         save_trade_reports(trades, str(pair_outdir))
 
-        # Persistir trades en SQLite (usa pair como timestamp proxy)
-        save_run(metrics)
-        for _, row in trades.iterrows():
-            save_trade({
-                "exit_time_utc": str(row.get("exit_time_utc", "")),
-                "side": str(row.get("side", "")),
-                "entry": float(row.get("entry", 0)),
-                "exit": float(row.get("exit", 0)),
-                "net_pnl_usdc": float(row.get("net_pnl_usdc", 0)),
-                "gross_pnl_usdc": float(row.get("gross_pnl_usdc", 0)),
-                "fees_usdc": float(row.get("fees_usdc", 0)),
-                "quantity_btc": float(row.get("quantity_btc", 0)),
-                "notional_usdc": float(row.get("notional_usdc", 0)),
-                "margin_estimate_usdc": float(row.get("margin_estimate_usdc", 0)),
-                "risk_budget_usdc": float(row.get("risk_budget_usdc", 0)),
-                "estimated_initial_risk_usdc": float(row.get("estimated_initial_risk_usdc", 0)),
-                "exit_reason": str(row.get("exit_reason", "")),
-                "equity_after": float(row.get("equity_after", 0)),
-                "timestamp": str(row.get("timestamp", "")),
-            })
+        _persist_trades_to_sqlite(trades, metrics)
 
         return {
             "pair": pair,
@@ -145,25 +149,7 @@ def start_backtest(args: dict[str, Any]) -> None:
     save_trade_reports(trades, output_dir)
 
     # Persist to SQLite
-    save_run(metrics)
-    for _, row in trades.iterrows():
-        save_trade({
-            "exit_time_utc": str(row.get("exit_time_utc", "")),
-            "side": str(row.get("side", "")),
-            "entry": float(row.get("entry", 0)),
-            "exit": float(row.get("exit", 0)),
-            "net_pnl_usdc": float(row.get("net_pnl_usdc", 0)),
-            "gross_pnl_usdc": float(row.get("gross_pnl_usdc", 0)),
-            "fees_usdc": float(row.get("fees_usdc", 0)),
-            "quantity_btc": float(row.get("quantity_btc", 0)),
-            "notional_usdc": float(row.get("notional_usdc", 0)),
-            "margin_estimate_usdc": float(row.get("margin_estimate_usdc", 0)),
-            "risk_budget_usdc": float(row.get("risk_budget_usdc", 0)),
-            "estimated_initial_risk_usdc": float(row.get("estimated_initial_risk_usdc", 0)),
-            "exit_reason": str(row.get("exit_reason", "")),
-            "equity_after": float(row.get("equity_after", 0)),
-            "timestamp": str(row.get("timestamp", "")),
-        })
+    _persist_trades_to_sqlite(trades, metrics)
 
     # Persist report rows to SQLite
     for freq, name in (("D", "daily"), ("W", "weekly"), ("M", "monthly")):
