@@ -140,6 +140,28 @@ def _cmd_stop() -> str:
     )
 
 
+def _cmd_help() -> str:
+    """Lista de comandos disponibles."""
+    return (
+        "📋 *ORB Bot — Comandos disponibles*\n\n"
+        "• /start — Iniciar el bot (paper mode)\n"
+        "• /status — Estado actual del bot\n"
+        "• /pause — Pausar/reanudar entradas\n"
+        "• /stop — Detener el bot completamente\n"
+        "• /stopentry — Detener nuevas entradas (trades abiertos siguen)\n"
+        "• /forceexit [id] / /fx — Forzar salida de trade(s)\n"
+        "• /whitelist — Info del par actual\n"
+        "• /blacklist — Info (ORB no usa blacklist)\n"
+        "• /reload_config — Recargar configuración\n"
+        "• /balance [full] — Balance del bot\n"
+        "• /addpair SYMBOL — Agregar par al whitelist\n"
+        "• /removepair SYMBOL — Quitar par del whitelist\n"
+        "• /daily — Reporte diario de PnL\n"
+        "• /weekly — Reporte semanal de PnL\n"
+        "• /monthly — Reporte mensual de PnL\n"
+    )
+
+
 def _cmd_stopentry() -> str:
     """Detiene nuevas entradas pero maneja trades abiertos gracefully."""
     global _trading_paused
@@ -348,6 +370,11 @@ async def cmd_start_handler(update: Update, context):
     await update.message.reply_text(_cmd_start(), parse_mode="Markdown")
 
 
+async def cmd_help_handler(update: Update, context):
+    """Handler para /help."""
+    await update.message.reply_text(_cmd_help(), parse_mode="Markdown")
+
+
 async def cmd_status_handler(update: Update, context):
     """Handler para /status."""
     await update.message.reply_text(_cmd_status(), parse_mode="Markdown")
@@ -368,8 +395,9 @@ async def cmd_stopentry_handler(update: Update, context):
     await update.message.reply_text(_cmd_stopentry(), parse_mode="Markdown")
 
 
-async def cmd_forceexit_handler(update: Update, context, trade_id: str = "all"):
-    """Handler para /forceexit (y /fx)."""
+async def cmd_forceexit_handler(update: Update, context):
+    """Handler para /forceexit (y /fx). Lee el id del trade desde context.args."""
+    trade_id = context.args[0] if context.args else "all"
     await update.message.reply_text(_cmd_forceexit(trade_id), parse_mode="Markdown")
 
 
@@ -490,6 +518,7 @@ def run_telegram_bot():
 
         # Register command handlers
         application.add_handler(CommandHandler("start", cmd_start_handler))
+        application.add_handler(CommandHandler("help", cmd_help_handler))
         application.add_handler(CommandHandler("status", cmd_status_handler))
         application.add_handler(CommandHandler("pause", cmd_pause_handler))
         application.add_handler(CommandHandler("stop", cmd_stop_handler))
