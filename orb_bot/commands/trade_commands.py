@@ -18,6 +18,7 @@ from typing import Any
 from orb_bot.config import load_config
 from orb_bot.data import validate_exchange_connection
 from orb_bot.init import initialize_bot
+from orb_bot.wallets import set_exchange
 from orb_bot.pairlist import load_pairlist
 from orb_bot.bot.live import run_live
 from orb_bot.bot.telegram_bot import send_telegram_error, send_telegram_message
@@ -79,6 +80,9 @@ def start_trade(args: dict[str, Any]) -> None:
         msg = f"❌ *Startup failed — exchange connection*\n{type(e).__name__}: {e}"
         send_telegram_error(msg)
         raise
+
+    # Register the exchange instance so /balance can query real wallet balances.
+    set_exchange(exchange)
 
     # ---- 4. Inicializar bot (arranca Telegram en segundo plano si enabled) ----
     try:

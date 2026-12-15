@@ -28,6 +28,7 @@ from orb_bot.store import (
 from orb_bot.bot.backtest import run_backtest, compute_metrics
 from orb_bot.data import load_csv
 from orb_bot.report import save_trade_reports, _period_report
+from orb_bot.wallets import get_balance
 
 logger = logging.getLogger(__name__)
 
@@ -221,20 +222,41 @@ def _cmd_reload_config() -> str:
 
 
 def _cmd_balance(full: bool = False) -> str:
-    """Show bot managed balance."""
+    """Show bot managed balance — real wallet balance when exchange is connected."""
     cfg = load_config()
     initial = cfg.backtest["initial_equity"]
+    runtime_mode = cfg.runtime["mode"]
+    dry_run = cfg.runtime.get("dry_run", True)
+
+    # Try real wallet balance from the connected CCXT exchange.
+    real = get_balance("USDC")
+    if real is not None and not dry_run:
+        total = real["total"]
+        pnl = total - initial
+        pnl_pct = (pnl / initial * 100) if initial else 0.0
+        pnl_sign = "+" if pnl >= 0 else "-"
+        return (
+            f"💰 *ORB Bot Balance (Live)*\n\n"
+            f"Available: `{real['free']:.2f} USDC`\n"
+            f"Used: `{real['used']:.2f} USDC`\n"
+            f"Total: `{total:.2f} USDC`\n"
+            f"PnL: `{pnl_sign}{abs(pnl):.2f}` ({pnl_sign}{abs(pnl_pct):.2f}%)\n"
+            f"Mode: `{runtime_mode}`"
+        )
+
+    # Fallback to simulated balance from config (paper / dry-run / no creds).
     if full:
         return (
             f"💰 *ORB Bot Balance (Full)*\n\n"
             f"Initial equity: `{initial} USDC`\n"
             f"Current equity (last backtest): not available in real-time.\n"
-            f"SQLite DB at: `user_data/data/uorbtrade.db`"
+            f"SQLite DB at: `user_data/data/uorbtrade.db`\n"
+            f"Mode: `{runtime_mode}` (dry_run={dry_run})"
         )
     return (
         f"💰 *ORB Bot Balance*\n\n"
         f"Initial equity: `{initial} USDC`\n"
-        f"Mode: `{cfg.runtime['mode']}`"
+        f"Mode: `{runtime_mode}` (dry_run={dry_run})"
     )
 
 
