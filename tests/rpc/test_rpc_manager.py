@@ -5,23 +5,23 @@ import time
 from collections import deque
 from unittest.mock import MagicMock
 
-from freqtrade.enums import RPCMessageType
-from freqtrade.rpc import RPCManager
-from freqtrade.rpc.api_server.webserver import ApiServer
-from tests.conftest import get_patched_freqtradebot, log_has
+from uorbtrade.enums import RPCMessageType
+from uorbtrade.rpc import RPCManager
+from uorbtrade.rpc.api_server.webserver import ApiServer
+from tests.conftest import get_patched_uorbtradebot, log_has
 
 
 def test__init__(mocker, default_conf) -> None:
     default_conf["telegram"]["enabled"] = False
 
-    rpc_manager = RPCManager(get_patched_freqtradebot(mocker, default_conf))
+    rpc_manager = RPCManager(get_patched_uorbtradebot(mocker, default_conf))
     assert rpc_manager.registered_modules == []
 
 
 def test_init_telegram_disabled(mocker, default_conf, caplog) -> None:
     caplog.set_level(logging.DEBUG)
     default_conf["telegram"]["enabled"] = False
-    rpc_manager = RPCManager(get_patched_freqtradebot(mocker, default_conf))
+    rpc_manager = RPCManager(get_patched_uorbtradebot(mocker, default_conf))
 
     assert not log_has("Enabling rpc.telegram ...", caplog)
     assert rpc_manager.registered_modules == []
@@ -30,8 +30,8 @@ def test_init_telegram_disabled(mocker, default_conf, caplog) -> None:
 def test_init_telegram_enabled(mocker, default_conf, caplog) -> None:
     caplog.set_level(logging.DEBUG)
     default_conf["telegram"]["enabled"] = True
-    mocker.patch("freqtrade.rpc.telegram.Telegram._init", MagicMock())
-    rpc_manager = RPCManager(get_patched_freqtradebot(mocker, default_conf))
+    mocker.patch("uorbtrade.rpc.telegram.Telegram._init", MagicMock())
+    rpc_manager = RPCManager(get_patched_uorbtradebot(mocker, default_conf))
 
     assert log_has("Enabling rpc.telegram ...", caplog)
     len_modules = len(rpc_manager.registered_modules)
@@ -41,11 +41,11 @@ def test_init_telegram_enabled(mocker, default_conf, caplog) -> None:
 
 def test_cleanup_telegram_disabled(mocker, default_conf, caplog) -> None:
     caplog.set_level(logging.DEBUG)
-    telegram_mock = mocker.patch("freqtrade.rpc.telegram.Telegram.cleanup", MagicMock())
+    telegram_mock = mocker.patch("uorbtrade.rpc.telegram.Telegram.cleanup", MagicMock())
     default_conf["telegram"]["enabled"] = False
 
-    freqtradebot = get_patched_freqtradebot(mocker, default_conf)
-    rpc_manager = RPCManager(freqtradebot)
+    uorbtradebot = get_patched_uorbtradebot(mocker, default_conf)
+    rpc_manager = RPCManager(uorbtradebot)
     rpc_manager.cleanup()
 
     assert not log_has("Cleaning up rpc.telegram ...", caplog)
@@ -55,11 +55,11 @@ def test_cleanup_telegram_disabled(mocker, default_conf, caplog) -> None:
 def test_cleanup_telegram_enabled(mocker, default_conf, caplog) -> None:
     caplog.set_level(logging.DEBUG)
     default_conf["telegram"]["enabled"] = True
-    mocker.patch("freqtrade.rpc.telegram.Telegram._init", MagicMock())
-    telegram_mock = mocker.patch("freqtrade.rpc.telegram.Telegram.cleanup", MagicMock())
+    mocker.patch("uorbtrade.rpc.telegram.Telegram._init", MagicMock())
+    telegram_mock = mocker.patch("uorbtrade.rpc.telegram.Telegram.cleanup", MagicMock())
 
-    freqtradebot = get_patched_freqtradebot(mocker, default_conf)
-    rpc_manager = RPCManager(freqtradebot)
+    uorbtradebot = get_patched_uorbtradebot(mocker, default_conf)
+    rpc_manager = RPCManager(uorbtradebot)
 
     # Check we have Telegram as a registered modules
     assert "telegram" in [mod.name for mod in rpc_manager.registered_modules]
@@ -71,11 +71,11 @@ def test_cleanup_telegram_enabled(mocker, default_conf, caplog) -> None:
 
 
 def test_send_msg_telegram_disabled(mocker, default_conf, caplog) -> None:
-    telegram_mock = mocker.patch("freqtrade.rpc.telegram.Telegram.send_msg", MagicMock())
+    telegram_mock = mocker.patch("uorbtrade.rpc.telegram.Telegram.send_msg", MagicMock())
     default_conf["telegram"]["enabled"] = False
 
-    freqtradebot = get_patched_freqtradebot(mocker, default_conf)
-    rpc_manager = RPCManager(freqtradebot)
+    uorbtradebot = get_patched_uorbtradebot(mocker, default_conf)
+    rpc_manager = RPCManager(uorbtradebot)
     rpc_manager.send_msg({"type": RPCMessageType.STATUS, "status": "test"})
 
     assert log_has("Sending rpc message: {'type': status, 'status': 'test'}", caplog)
@@ -83,11 +83,11 @@ def test_send_msg_telegram_disabled(mocker, default_conf, caplog) -> None:
 
 
 def test_send_msg_telegram_error(mocker, default_conf, caplog) -> None:
-    mocker.patch("freqtrade.rpc.telegram.Telegram._init", MagicMock())
-    mocker.patch("freqtrade.rpc.telegram.Telegram.send_msg", side_effect=ValueError())
+    mocker.patch("uorbtrade.rpc.telegram.Telegram._init", MagicMock())
+    mocker.patch("uorbtrade.rpc.telegram.Telegram.send_msg", side_effect=ValueError())
     default_conf["telegram"]["enabled"] = True
-    freqtradebot = get_patched_freqtradebot(mocker, default_conf)
-    rpc_manager = RPCManager(freqtradebot)
+    uorbtradebot = get_patched_uorbtradebot(mocker, default_conf)
+    rpc_manager = RPCManager(uorbtradebot)
     rpc_manager.send_msg({"type": RPCMessageType.STATUS, "status": "test"})
     rpc_manager.flush()
 
@@ -96,13 +96,13 @@ def test_send_msg_telegram_error(mocker, default_conf, caplog) -> None:
 
 
 def test_process_msg_queue(mocker, default_conf, caplog) -> None:
-    telegram_mock = mocker.patch("freqtrade.rpc.telegram.Telegram.send_msg")
+    telegram_mock = mocker.patch("uorbtrade.rpc.telegram.Telegram.send_msg")
     default_conf["telegram"]["enabled"] = True
     default_conf["telegram"]["allow_custom_messages"] = True
-    mocker.patch("freqtrade.rpc.telegram.Telegram._init")
+    mocker.patch("uorbtrade.rpc.telegram.Telegram._init")
 
-    freqtradebot = get_patched_freqtradebot(mocker, default_conf)
-    rpc_manager = RPCManager(freqtradebot)
+    uorbtradebot = get_patched_uorbtradebot(mocker, default_conf)
+    rpc_manager = RPCManager(uorbtradebot)
     queue = deque()
     queue.append("Test message")
     queue.append("Test message 2")
@@ -116,10 +116,10 @@ def test_process_msg_queue(mocker, default_conf, caplog) -> None:
 
 def test_send_msg_telegram_enabled(mocker, default_conf, caplog) -> None:
     default_conf["telegram"]["enabled"] = True
-    telegram_mock = mocker.patch("freqtrade.rpc.telegram.Telegram.send_msg")
-    mocker.patch("freqtrade.rpc.telegram.Telegram._init")
-    freqtradebot = get_patched_freqtradebot(mocker, default_conf)
-    rpc_manager = RPCManager(freqtradebot)
+    telegram_mock = mocker.patch("uorbtrade.rpc.telegram.Telegram.send_msg")
+    mocker.patch("uorbtrade.rpc.telegram.Telegram._init")
+    uorbtradebot = get_patched_uorbtradebot(mocker, default_conf)
+    rpc_manager = RPCManager(uorbtradebot)
     rpc_manager.send_msg({"type": RPCMessageType.STATUS, "status": "test"})
     rpc_manager.flush()
 
@@ -131,7 +131,7 @@ def test_init_webhook_disabled(mocker, default_conf, caplog) -> None:
     caplog.set_level(logging.DEBUG)
     default_conf["telegram"]["enabled"] = False
     default_conf["webhook"] = {"enabled": False}
-    rpc_manager = RPCManager(get_patched_freqtradebot(mocker, default_conf))
+    rpc_manager = RPCManager(get_patched_uorbtradebot(mocker, default_conf))
 
     assert not log_has("Enabling rpc.webhook ...", caplog)
     assert rpc_manager.registered_modules == []
@@ -141,7 +141,7 @@ def test_init_webhook_enabled(mocker, default_conf, caplog) -> None:
     caplog.set_level(logging.DEBUG)
     default_conf["telegram"]["enabled"] = False
     default_conf["webhook"] = {"enabled": True, "url": "https://DEADBEEF.com"}
-    rpc_manager = RPCManager(get_patched_freqtradebot(mocker, default_conf))
+    rpc_manager = RPCManager(get_patched_uorbtradebot(mocker, default_conf))
 
     assert log_has("Enabling rpc.webhook ...", caplog)
     assert len(rpc_manager.registered_modules) == 1
@@ -153,9 +153,9 @@ def test_send_msg_webhook_CustomMessagetype(mocker, default_conf, caplog) -> Non
     default_conf["telegram"]["enabled"] = False
     default_conf["webhook"] = {"enabled": True, "url": "https://DEADBEEF.com"}
     mocker.patch(
-        "freqtrade.rpc.webhook.Webhook.send_msg", MagicMock(side_effect=NotImplementedError)
+        "uorbtrade.rpc.webhook.Webhook.send_msg", MagicMock(side_effect=NotImplementedError)
     )
-    rpc_manager = RPCManager(get_patched_freqtradebot(mocker, default_conf))
+    rpc_manager = RPCManager(get_patched_uorbtradebot(mocker, default_conf))
 
     assert "webhook" in [mod.name for mod in rpc_manager.registered_modules]
     rpc_manager.send_msg({"type": RPCMessageType.STARTUP, "status": "TestMessage"})
@@ -165,12 +165,12 @@ def test_send_msg_webhook_CustomMessagetype(mocker, default_conf, caplog) -> Non
 
 def test_startupmessages_telegram_enabled(mocker, default_conf) -> None:
     default_conf["telegram"]["enabled"] = True
-    telegram_mock = mocker.patch("freqtrade.rpc.telegram.Telegram.send_msg", MagicMock())
-    mocker.patch("freqtrade.rpc.telegram.Telegram._init", MagicMock())
+    telegram_mock = mocker.patch("uorbtrade.rpc.telegram.Telegram.send_msg", MagicMock())
+    mocker.patch("uorbtrade.rpc.telegram.Telegram._init", MagicMock())
 
-    freqtradebot = get_patched_freqtradebot(mocker, default_conf)
-    rpc_manager = RPCManager(freqtradebot)
-    rpc_manager.startup_messages(default_conf, freqtradebot.pairlists, freqtradebot.protections)
+    uorbtradebot = get_patched_uorbtradebot(mocker, default_conf)
+    rpc_manager = RPCManager(uorbtradebot)
+    rpc_manager.startup_messages(default_conf, uorbtradebot.pairlists, uorbtradebot.protections)
     rpc_manager.flush()
 
     assert telegram_mock.call_count == 3
@@ -182,9 +182,9 @@ def test_startupmessages_telegram_enabled(mocker, default_conf) -> None:
     default_conf["_strategy_protections"] = [
         {"method": "StoplossGuard", "lookback_period": 60, "trade_limit": 2, "stop_duration": 60}
     ]
-    freqtradebot = get_patched_freqtradebot(mocker, default_conf)
+    uorbtradebot = get_patched_uorbtradebot(mocker, default_conf)
 
-    rpc_manager.startup_messages(default_conf, freqtradebot.pairlists, freqtradebot.protections)
+    rpc_manager.startup_messages(default_conf, uorbtradebot.pairlists, uorbtradebot.protections)
     rpc_manager.flush()
     assert telegram_mock.call_count == 4
     assert "Dry run is enabled." in telegram_mock.call_args_list[0][0][0]["status"]
@@ -194,9 +194,9 @@ def test_startupmessages_telegram_enabled(mocker, default_conf) -> None:
 def test_init_apiserver_disabled(mocker, default_conf, caplog) -> None:
     caplog.set_level(logging.DEBUG)
     run_mock = MagicMock()
-    mocker.patch("freqtrade.rpc.api_server.ApiServer.start_api", run_mock)
+    mocker.patch("uorbtrade.rpc.api_server.ApiServer.start_api", run_mock)
     default_conf["telegram"]["enabled"] = False
-    rpc_manager = RPCManager(get_patched_freqtradebot(mocker, default_conf))
+    rpc_manager = RPCManager(get_patched_uorbtradebot(mocker, default_conf))
 
     assert not log_has("Enabling rpc.api_server", caplog)
     assert rpc_manager.registered_modules == []
@@ -206,7 +206,7 @@ def test_init_apiserver_disabled(mocker, default_conf, caplog) -> None:
 def test_init_apiserver_enabled(mocker, default_conf, caplog) -> None:
     caplog.set_level(logging.DEBUG)
     run_mock = MagicMock()
-    mocker.patch("freqtrade.rpc.api_server.ApiServer.start_api", run_mock)
+    mocker.patch("uorbtrade.rpc.api_server.ApiServer.start_api", run_mock)
 
     default_conf["telegram"]["enabled"] = False
     default_conf["api_server"] = {
@@ -216,7 +216,7 @@ def test_init_apiserver_enabled(mocker, default_conf, caplog) -> None:
         "username": "TestUser",
         "password": "TestPass",
     }
-    rpc_manager = RPCManager(get_patched_freqtradebot(mocker, default_conf))
+    rpc_manager = RPCManager(get_patched_uorbtradebot(mocker, default_conf))
 
     # Sleep to allow the thread to start
     time.sleep(0.5)
@@ -230,14 +230,14 @@ def test_init_apiserver_enabled(mocker, default_conf, caplog) -> None:
 def test_send_msg_slow_handler_does_not_block(mocker, default_conf) -> None:
     default_conf["telegram"]["enabled"] = True
     default_conf["webhook"] = {"enabled": True, "url": "https://DEADBEEF.com"}
-    mocker.patch("freqtrade.rpc.telegram.Telegram._init")
-    mocker.patch("freqtrade.rpc.telegram.Telegram.cleanup")
+    mocker.patch("uorbtrade.rpc.telegram.Telegram._init")
+    mocker.patch("uorbtrade.rpc.telegram.Telegram.cleanup")
     release = threading.Event()
     webhook_mock = mocker.patch(
-        "freqtrade.rpc.webhook.Webhook.send_msg", side_effect=lambda msg: release.wait(5)
+        "uorbtrade.rpc.webhook.Webhook.send_msg", side_effect=lambda msg: release.wait(5)
     )
-    telegram_mock = mocker.patch("freqtrade.rpc.telegram.Telegram.send_msg")
-    rpc_manager = RPCManager(get_patched_freqtradebot(mocker, default_conf))
+    telegram_mock = mocker.patch("uorbtrade.rpc.telegram.Telegram.send_msg")
+    rpc_manager = RPCManager(get_patched_uorbtradebot(mocker, default_conf))
 
     start = time.monotonic()
     rpc_manager.send_msg({"type": RPCMessageType.STATUS, "status": "test"})
@@ -259,12 +259,12 @@ def test_send_msg_slow_handler_does_not_block(mocker, default_conf) -> None:
 
 def test_send_msg_worker_survives_exception(mocker, default_conf, caplog) -> None:
     default_conf["telegram"]["enabled"] = True
-    mocker.patch("freqtrade.rpc.telegram.Telegram._init")
-    mocker.patch("freqtrade.rpc.telegram.Telegram.cleanup")
+    mocker.patch("uorbtrade.rpc.telegram.Telegram._init")
+    mocker.patch("uorbtrade.rpc.telegram.Telegram.cleanup")
     telegram_mock = mocker.patch(
-        "freqtrade.rpc.telegram.Telegram.send_msg", side_effect=[ValueError(), None]
+        "uorbtrade.rpc.telegram.Telegram.send_msg", side_effect=[ValueError(), None]
     )
-    rpc_manager = RPCManager(get_patched_freqtradebot(mocker, default_conf))
+    rpc_manager = RPCManager(get_patched_uorbtradebot(mocker, default_conf))
 
     rpc_manager.send_msg({"type": RPCMessageType.STATUS, "status": "test"})
     rpc_manager.send_msg({"type": RPCMessageType.STATUS, "status": "test2"})
@@ -276,16 +276,16 @@ def test_send_msg_worker_survives_exception(mocker, default_conf, caplog) -> Non
 
 def test_cleanup_delivers_pending_messages(mocker, default_conf, caplog) -> None:
     default_conf["telegram"]["enabled"] = True
-    mocker.patch("freqtrade.rpc.telegram.Telegram._init")
+    mocker.patch("uorbtrade.rpc.telegram.Telegram._init")
     calls = []
     mocker.patch(
-        "freqtrade.rpc.telegram.Telegram.send_msg",
+        "uorbtrade.rpc.telegram.Telegram.send_msg",
         side_effect=lambda msg: (time.sleep(0.05), calls.append(msg["status"])),
     )
     mocker.patch(
-        "freqtrade.rpc.telegram.Telegram.cleanup", side_effect=lambda: calls.append("cleanup")
+        "uorbtrade.rpc.telegram.Telegram.cleanup", side_effect=lambda: calls.append("cleanup")
     )
-    rpc_manager = RPCManager(get_patched_freqtradebot(mocker, default_conf))
+    rpc_manager = RPCManager(get_patched_uorbtradebot(mocker, default_conf))
     worker = rpc_manager._workers["telegram"]
     assert worker.name == "FTRPC-telegram"
 
@@ -300,15 +300,15 @@ def test_cleanup_delivers_pending_messages(mocker, default_conf, caplog) -> None
 
 def test_cleanup_timeout(mocker, default_conf, caplog) -> None:
     default_conf["telegram"]["enabled"] = True
-    mocker.patch("freqtrade.rpc.telegram.Telegram._init")
-    cleanup_mock = mocker.patch("freqtrade.rpc.telegram.Telegram.cleanup")
+    mocker.patch("uorbtrade.rpc.telegram.Telegram._init")
+    cleanup_mock = mocker.patch("uorbtrade.rpc.telegram.Telegram.cleanup")
     sending = threading.Event()
     release = threading.Event()
     send_mock = mocker.patch(
-        "freqtrade.rpc.telegram.Telegram.send_msg",
+        "uorbtrade.rpc.telegram.Telegram.send_msg",
         side_effect=lambda m: (sending.set(), release.wait(5)),
     )
-    rpc_manager = RPCManager(get_patched_freqtradebot(mocker, default_conf))
+    rpc_manager = RPCManager(get_patched_uorbtradebot(mocker, default_conf))
 
     rpc_manager.send_msg({"type": RPCMessageType.STATUS, "status": "test"})
     rpc_manager.send_msg({"type": RPCMessageType.STATUS, "status": "test2"})
@@ -337,11 +337,11 @@ def test_cleanup_timeout(mocker, default_conf, caplog) -> None:
 
 def test_send_msg_queue_warning(mocker, default_conf, caplog) -> None:
     default_conf["telegram"]["enabled"] = True
-    mocker.patch("freqtrade.rpc.telegram.Telegram._init")
-    mocker.patch("freqtrade.rpc.telegram.Telegram.cleanup")
+    mocker.patch("uorbtrade.rpc.telegram.Telegram._init")
+    mocker.patch("uorbtrade.rpc.telegram.Telegram.cleanup")
     release = threading.Event()
-    mocker.patch("freqtrade.rpc.telegram.Telegram.send_msg", side_effect=lambda m: release.wait(5))
-    rpc_manager = RPCManager(get_patched_freqtradebot(mocker, default_conf))
+    mocker.patch("uorbtrade.rpc.telegram.Telegram.send_msg", side_effect=lambda m: release.wait(5))
+    rpc_manager = RPCManager(get_patched_uorbtradebot(mocker, default_conf))
 
     for _ in range(101):
         rpc_manager.send_msg({"type": RPCMessageType.STATUS, "status": "test"})
@@ -351,7 +351,7 @@ def test_send_msg_queue_warning(mocker, default_conf, caplog) -> None:
 
 
 def test_send_msg_apiserver_inline(mocker, default_conf) -> None:
-    mocker.patch("freqtrade.rpc.api_server.ApiServer.start_api")
+    mocker.patch("uorbtrade.rpc.api_server.ApiServer.start_api")
     default_conf["telegram"]["enabled"] = False
     default_conf["api_server"] = {
         "enabled": True,
@@ -360,8 +360,8 @@ def test_send_msg_apiserver_inline(mocker, default_conf) -> None:
         "username": "TestUser",
         "password": "TestPass",
     }
-    send_mock = mocker.patch("freqtrade.rpc.api_server.ApiServer.send_msg")
-    rpc_manager = RPCManager(get_patched_freqtradebot(mocker, default_conf))
+    send_mock = mocker.patch("uorbtrade.rpc.api_server.ApiServer.send_msg")
+    rpc_manager = RPCManager(get_patched_uorbtradebot(mocker, default_conf))
     assert rpc_manager._queues == {}
 
     rpc_manager.send_msg({"type": RPCMessageType.STATUS, "status": "test"})

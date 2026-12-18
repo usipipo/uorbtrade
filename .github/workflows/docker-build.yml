@@ -25,15 +25,15 @@ permissions:
   contents: read
 
 env:
-  IMAGE_NAME: "freqtradeorg/freqtrade"
-  CACHE_IMAGE: "freqtradeorg/freqtrade_cache"
-  GHCR_IMAGE_NAME: "ghcr.io/freqtrade/freqtrade"
+  IMAGE_NAME: "uorbtradeorg/uorbtrade"
+  CACHE_IMAGE: "uorbtradeorg/uorbtrade_cache"
+  GHCR_IMAGE_NAME: "ghcr.io/uorbtrade/uorbtrade"
 
 jobs:
   deploy-docker:
     name: "Deploy Docker x64"
     runs-on: ubuntu-26.04
-    if: github.repository == 'freqtrade/freqtrade'
+    if: github.repository == 'uorbtrade/uorbtrade'
     environment:
       name: docker
 
@@ -102,7 +102,7 @@ jobs:
         env:
           TAG: ${{ steps.tags.outputs.TAG }}
         run: |
-          docker run --rm -v $(pwd)/tests/testdata/config.tests.json:/freqtrade/config.json:ro -v $(pwd)/tests:/tests ${CACHE_IMAGE}:${TAG} backtesting --datadir /tests/testdata --strategy-path /tests/strategy/strats/ --strategy StrategyTestV3
+          docker run --rm -v $(pwd)/tests/testdata/config.tests.json:/uorbtrade/config.json:ro -v $(pwd)/tests:/tests ${CACHE_IMAGE}:${TAG} backtesting --datadir /tests/testdata --strategy-path /tests/strategy/strats/ --strategy StrategyTestV3
 
       - name: Push cache images
         env:
@@ -130,7 +130,7 @@ jobs:
     needs: [deploy-docker]
     # Must run on an ARM runner to avoid emulation
     runs-on: ubuntu-26.04-arm
-    if: github.repository == 'freqtrade/freqtrade'
+    if: github.repository == 'uorbtrade/uorbtrade'
     environment:
       name: docker
 
@@ -186,7 +186,7 @@ jobs:
         env:
           TAG_ARM: ${{ steps.tags.outputs.TAG_ARM }}
         run: |
-          docker run --rm -v $(pwd)/tests/testdata/config.tests.json:/freqtrade/config.json:ro -v $(pwd)/tests:/tests ${CACHE_IMAGE}:${TAG_ARM} backtesting --datadir /tests/testdata --strategy-path /tests/strategy/strats/ --strategy StrategyTestV3
+          docker run --rm -v $(pwd)/tests/testdata/config.tests.json:/uorbtrade/config.json:ro -v $(pwd)/tests:/tests ${CACHE_IMAGE}:${TAG_ARM} backtesting --datadir /tests/testdata --strategy-path /tests/strategy/strats/ --strategy StrategyTestV3
 
       - name: Docker images
         run: |

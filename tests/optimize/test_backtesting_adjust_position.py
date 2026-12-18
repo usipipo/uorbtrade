@@ -6,12 +6,12 @@ from unittest.mock import MagicMock
 import pandas as pd
 import pytest
 
-from freqtrade.configuration import TimeRange
-from freqtrade.data import history
-from freqtrade.data.history import get_timerange
-from freqtrade.enums import ExitType
-from freqtrade.optimize.backtesting import Backtesting
-from freqtrade.util.datetime_helpers import dt_utc
+from uorbtrade.configuration import TimeRange
+from uorbtrade.data import history
+from uorbtrade.data.history import get_timerange
+from uorbtrade.enums import ExitType
+from uorbtrade.optimize.backtesting import Backtesting
+from uorbtrade.util.datetime_helpers import dt_utc
 from tests.conftest import EXMS, patch_exchange
 
 
@@ -20,7 +20,7 @@ def test_backtest_position_adjustment(default_conf, fee, mocker, testdatadir) ->
     default_conf["max_open_trades"] = 10
     mocker.patch(f"{EXMS}.get_fee", fee)
     mocker.patch(
-        "freqtrade.optimize.backtesting.amount_to_contract_precision",
+        "uorbtrade.optimize.backtesting.amount_to_contract_precision",
         lambda x, *args, **kwargs: round(x, 8),
     )
     mocker.patch(f"{EXMS}.get_min_pair_stake_amount", return_value=0.00001)
@@ -112,7 +112,7 @@ def test_backtest_position_adjustment_detailed(default_conf, fee, mocker, levera
     mocker.patch(f"{EXMS}.get_max_pair_stake_amount", return_value=float("inf"))
     mocker.patch(f"{EXMS}.get_max_leverage", return_value=10)
     mocker.patch(f"{EXMS}.get_maintenance_ratio_and_amt", return_value=(0.1, 0.1))
-    mocker.patch("freqtrade.optimize.backtesting.Backtesting._run_funding_fees")
+    mocker.patch("uorbtrade.optimize.backtesting.Backtesting._run_funding_fees")
 
     patch_exchange(mocker)
     default_conf.update(

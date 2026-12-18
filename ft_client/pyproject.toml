@@ -3,19 +3,19 @@ requires = ["setuptools >= 77.0.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "freqtrade-client"
+name = "uorbtrade-client"
 dynamic = ["version"]
 
 authors = [
-  {name = "Freqtrade Team", email = "freqtrade@protonmail.com"},
+  {name = "Uorbtrade Team", email = "uorbtrade@protonmail.com"},
 ]
 
-description = "Freqtrade - Client scripts"
+description = "Uorbtrade - Client scripts"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "GPL-3.0-only"
 license-files = ["LICENSE"]
-keywords = ["trading", "cryptocurrency", "bot", "freqtrade", "api-client"]
+keywords = ["trading", "cryptocurrency", "bot", "uorbtrade", "api-client"]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Environment :: Console",
@@ -37,21 +37,21 @@ dependencies = [
 
 
 [project.urls]
-Homepage = "https://www.freqtrade.io"
-Documentation = "https://www.freqtrade.io"
-Source = "https://github.com/freqtrade/freqtrade"
-Issues = "https://github.com/freqtrade/freqtrade/issues"
-Changelog = "https://github.com/freqtrade/freqtrade/releases"
+Homepage = "https://www.uorbtrade.io"
+Documentation = "https://www.uorbtrade.io"
+Source = "https://github.com/uorbtrade/uorbtrade"
+Issues = "https://github.com/uorbtrade/uorbtrade/issues"
+Changelog = "https://github.com/uorbtrade/uorbtrade/releases"
 
 
 [project.scripts]
-freqtrade-client = "freqtrade_client.ft_client:main"
+uorbtrade-client = "uorbtrade_client.ft_client:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["freqtrade_client*"]
+include = ["uorbtrade_client*"]
 exclude = ["tests", "tests.*"]
 namespaces = true
 
 [tool.setuptools.dynamic]
-version = {attr = "freqtrade_client.__version__"}
+version = {attr = "uorbtrade_client.__version__"}

@@ -4,11 +4,11 @@ from unittest.mock import MagicMock
 import pytest
 from pandas import DataFrame, Timestamp
 
-from freqtrade.data.dataprovider import DataProvider
-from freqtrade.enums import CandleType, RunMode
-from freqtrade.exceptions import ExchangeError, OperationalException
-from freqtrade.plugins.pairlistmanager import PairListManager
-from freqtrade.util import dt_utc
+from uorbtrade.data.dataprovider import DataProvider
+from uorbtrade.enums import CandleType, RunMode
+from uorbtrade.exceptions import ExchangeError, OperationalException
+from uorbtrade.plugins.pairlistmanager import PairListManager
+from uorbtrade.util import dt_utc
 from tests.conftest import EXMS, generate_test_data, get_patched_exchange, log_has_re
 
 
@@ -54,7 +54,7 @@ def test_dp_ohlcv(mocker, default_conf, ohlcv_history, candle_type):
 
 def test_historic_ohlcv(mocker, default_conf, ohlcv_history):
     historymock = MagicMock(return_value=ohlcv_history)
-    mocker.patch("freqtrade.data.dataprovider.load_pair_history", historymock)
+    mocker.patch("uorbtrade.data.dataprovider.load_pair_history", historymock)
 
     dp = DataProvider(default_conf, None)
     data = dp.historic_ohlcv("UNITTEST/BTC", "5m")
@@ -66,7 +66,7 @@ def test_historic_ohlcv(mocker, default_conf, ohlcv_history):
 def test_historic_trades(mocker, default_conf, trades_history_df):
     historymock = MagicMock(return_value=trades_history_df)
     mocker.patch(
-        "freqtrade.data.history.datahandlers.featherdatahandler.FeatherDataHandler._trades_load",
+        "uorbtrade.data.history.datahandlers.featherdatahandler.FeatherDataHandler._trades_load",
         historymock,
     )
 
@@ -96,11 +96,11 @@ def test_historic_ohlcv_dataformat(mocker, default_conf, ohlcv_history):
     parquetloadmock = MagicMock(return_value=ohlcv_history)
     featherloadmock = MagicMock(return_value=ohlcv_history)
     mocker.patch(
-        "freqtrade.data.history.datahandlers.parquetdatahandler.ParquetDataHandler._ohlcv_load",
+        "uorbtrade.data.history.datahandlers.parquetdatahandler.ParquetDataHandler._ohlcv_load",
         parquetloadmock,
     )
     mocker.patch(
-        "freqtrade.data.history.datahandlers.featherdatahandler.FeatherDataHandler._ohlcv_load",
+        "uorbtrade.data.history.datahandlers.featherdatahandler.FeatherDataHandler._ohlcv_load",
         featherloadmock,
     )
 
@@ -171,7 +171,7 @@ def test_get_pair_dataframe(mocker, default_conf, ohlcv_history, candle_type):
     assert dp.get_pair_dataframe("NONSENSE/AAA", timeframe, candle_type=candle_type).empty
 
     historymock = MagicMock(return_value=ohlcv_history)
-    mocker.patch("freqtrade.data.dataprovider.load_pair_history", historymock)
+    mocker.patch("uorbtrade.data.dataprovider.load_pair_history", historymock)
     default_conf["runmode"] = RunMode.BACKTEST
     dp = DataProvider(default_conf, exchange)
     assert dp.runmode == RunMode.BACKTEST
@@ -279,9 +279,9 @@ def test_get_producer_df(default_conf):
 
 
 def test_emit_df(mocker, default_conf, ohlcv_history):
-    mocker.patch("freqtrade.rpc.rpc_manager.RPCManager.__init__", MagicMock())
-    rpc_mock = mocker.patch("freqtrade.rpc.rpc_manager.RPCManager", MagicMock())
-    send_mock = mocker.patch("freqtrade.rpc.rpc_manager.RPCManager.send_msg", MagicMock())
+    mocker.patch("uorbtrade.rpc.rpc_manager.RPCManager.__init__", MagicMock())
+    rpc_mock = mocker.patch("uorbtrade.rpc.rpc_manager.RPCManager", MagicMock())
+    send_mock = mocker.patch("uorbtrade.rpc.rpc_manager.RPCManager.send_msg", MagicMock())
 
     dataprovider = DataProvider(default_conf, exchange=None, rpc=rpc_mock)
     dataprovider_no_rpc = DataProvider(default_conf, exchange=None)
@@ -634,7 +634,7 @@ def test_dp_get_required_startup(default_conf_usdt):
     assert dp.get_required_startup("1h") == 530
     assert dp.get_required_startup("1d") == 70
 
-    # scenario from issue https://github.com/freqtrade/freqtrade/issues/9432
+    # scenario from issue https://github.com/uorbtrade/uorbtrade/issues/9432
     dp._config["freqai"] = {
         "enabled": True,
         "train_period_days": 180,

@@ -1,9 +1,9 @@
-FROM freqtradeorg/freqtrade:develop_freqairl
+FROM uorbtradeorg/uorbtrade:develop_freqairl
 
 USER root
 # Install dependencies
-COPY requirements-dev.txt /freqtrade/
-COPY docs/requirements-docs.txt /freqtrade/docs/
+COPY requirements-dev.txt /uorbtrade/
+COPY docs/requirements-docs.txt /uorbtrade/docs/
 
 ARG USERNAME=ftuser
 

@@ -6,8 +6,8 @@ import talib.abstract as ta
 from pandas import DataFrame
 from technical import qtpylib
 
-from freqtrade.persistence import Trade
-from freqtrade.strategy import (
+from uorbtrade.persistence import Trade
+from uorbtrade.strategy import (
     BooleanParameter,
     DecimalParameter,
     IntParameter,
@@ -18,10 +18,10 @@ from freqtrade.strategy import (
 
 class StrategyTestV3(IStrategy):
     """
-    Strategy used by tests freqtrade bot.
+    Strategy used by tests uorbtrade bot.
     Please do not modify this strategy, it's  intended for internal use only.
     Please look at the SampleStrategy in the user_data/strategy directory
-    or strategy repository https://github.com/freqtrade/freqtrade-strategies
+    or strategy repository https://github.com/uorbtrade/uorbtrade-strategies
     for samples and inspiration.
 
     ---

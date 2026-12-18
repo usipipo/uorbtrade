@@ -1,11 +1,11 @@
 # Configure the bot
 
-Freqtrade has many configurable features and possibilities.
+Uorbtrade has many configurable features and possibilities.
 By default, these settings are configured via the configuration file (see below).
 
-## The Freqtrade configuration file
+## The Uorbtrade configuration file
 
-The bot uses a set of configuration parameters during its operation that all together conform to the bot configuration. It normally reads its configuration from a file (Freqtrade configuration file).
+The bot uses a set of configuration parameters during its operation that all together conform to the bot configuration. It normally reads its configuration from a file (Uorbtrade configuration file).
 
 Per default, the bot loads the configuration from the `config.json` file, located in the current working directory.
 
@@ -14,9 +14,9 @@ You can specify a different configuration file used by the bot with the `-c/--co
 If you used the [Quick start](docker_quickstart.md#docker-quick-start) method for installing
 the bot, the installation script should have already created the default configuration file (`config.json`) for you.
 
-If the default configuration file is not created we recommend to use `freqtrade new-config --config user_data/config.json` to generate a basic configuration file.
+If the default configuration file is not created we recommend to use `uorbtrade new-config --config user_data/config.json` to generate a basic configuration file.
 
-The Freqtrade configuration file is to be written in JSON format.
+The Uorbtrade configuration file is to be written in JSON format.
 
 Additionally to the standard JSON syntax, you may use one-line `// ...` and multi-line `/* ... */` comments in your configuration files and trailing commas in the lists of parameters.
 
@@ -24,15 +24,15 @@ Do not worry if you are not familiar with JSON format -- simply open the configu
 
 ### Environment variables
 
-Set options in the Freqtrade configuration via environment variables.
+Set options in the Uorbtrade configuration via environment variables.
 This takes priority over the corresponding value in configuration or strategy.
 
-Environment variables must be prefixed with  `FREQTRADE__` to be loaded to the freqtrade configuration.
+Environment variables must be prefixed with  `UORBTRADE__` to be loaded to the uorbtrade configuration.
 
-`__` serves as level separator, so the format used should correspond to `FREQTRADE__{section}__{key}`.
-As such - an environment variable defined as  `export FREQTRADE__STAKE_AMOUNT=200` would result in `{stake_amount: 200}`.
+`__` serves as level separator, so the format used should correspond to `UORBTRADE__{section}__{key}`.
+As such - an environment variable defined as  `export UORBTRADE__STAKE_AMOUNT=200` would result in `{stake_amount: 200}`.
 
-A more complex example might be `export FREQTRADE__EXCHANGE__KEY=<yourExchangeKey>` to keep your exchange key secret. This will move the value to the `exchange.key` section of the configuration.
+A more complex example might be `export UORBTRADE__EXCHANGE__KEY=<yourExchangeKey>` to keep your exchange key secret. This will move the value to the `exchange.key` section of the configuration.
 Using this scheme, all configuration settings will also be available as environment variables.
 
 Please note that Environment variables will overwrite corresponding settings in your configuration, but command line Arguments will always win.
@@ -40,16 +40,16 @@ Please note that Environment variables will overwrite corresponding settings in 
 Common example:
 
 ``` bash
-FREQTRADE__TELEGRAM__CHAT_ID=<telegramchatid>
-FREQTRADE__TELEGRAM__TOKEN=<telegramToken>
-FREQTRADE__EXCHANGE__KEY=<yourExchangeKey>
-FREQTRADE__EXCHANGE__SECRET=<yourExchangeSecret>
+UORBTRADE__TELEGRAM__CHAT_ID=<telegramchatid>
+UORBTRADE__TELEGRAM__TOKEN=<telegramToken>
+UORBTRADE__EXCHANGE__KEY=<yourExchangeKey>
+UORBTRADE__EXCHANGE__SECRET=<yourExchangeSecret>
 ```
 
 Json lists are parsed as json - so you can use the following to set a list of pairs:
 
 ``` bash
-export FREQTRADE__EXCHANGE__PAIR_WHITELIST='["BTC/USDT", "ETH/USDT"]'
+export UORBTRADE__EXCHANGE__PAIR_WHITELIST='["BTC/USDT", "ETH/USDT"]'
 ```
 
 !!! Note
@@ -80,7 +80,7 @@ This is similar to using multiple `--config` parameters, but simpler in usage as
     For one-off commands, you can also use the below syntax by specifying multiple "--config" parameters.
 
     ``` bash
-    freqtrade trade --config user_data/config1.json --config user_data/config-private.json <...>
+    uorbtrade trade --config user_data/config1.json --config user_data/config-private.json <...>
     ```
 
     The below is equivalent to the example above - but having 2 configuration files in the configuration, for easier reuse.
@@ -93,7 +93,7 @@ This is similar to using multiple `--config` parameters, but simpler in usage as
     ```
 
     ``` bash
-    freqtrade trade --config user_data/config.json <...>
+    uorbtrade trade --config user_data/config.json <...>
     ```
 
 ??? Note "config collision handling"
@@ -131,22 +131,22 @@ This is similar to using multiple `--config` parameters, but simpler in usage as
 
 ## Editor autocomplete and validation
 
-If you are using an editor that supports JSON schema, you can use the schema provided by Freqtrade to get autocompletion and validation of your configuration file by adding the following line to the top of your configuration file:
+If you are using an editor that supports JSON schema, you can use the schema provided by Uorbtrade to get autocompletion and validation of your configuration file by adding the following line to the top of your configuration file:
 
 ``` json
 {
-    "$schema": "https://schema.freqtrade.io/schema.json",
+    "$schema": "https://schema.uorbtrade.io/schema.json",
 }
 ```
 
 ??? Note "Develop version"
-    The develop schema is available as `https://schema.freqtrade.io/schema_dev.json` - though we recommend to stick to the stable version for the best experience.
+    The develop schema is available as `https://schema.uorbtrade.io/schema_dev.json` - though we recommend to stick to the stable version for the best experience.
 
 ## Configuration parameters
 
 The table below will list all configuration parameters available.
 
-Freqtrade can also load many options via command line (CLI) arguments (check out the commands `--help` output for details).
+Uorbtrade can also load many options via command line (CLI) arguments (check out the commands `--help` output for details).
 
 ### Configuration option prevalence
 
@@ -183,8 +183,8 @@ Mandatory parameters are marked as **Required**, which means that they are requi
 | `trailing_stop_positive` | Changes stoploss once profit has been reached. More details in the [stoploss documentation](stoploss.md#trailing-stop-loss-different-positive-loss). [Strategy Override](#parameters-in-the-strategy). <br> **Datatype:** Float
 | `trailing_stop_positive_offset` | Offset on when to apply `trailing_stop_positive`. Percentage value which should be positive. More details in the [stoploss documentation](stoploss.md#trailing-stop-loss-only-once-the-trade-has-reached-a-certain-offset). [Strategy Override](#parameters-in-the-strategy). <br>*Defaults to `0.0` (no offset).* <br> **Datatype:** Float
 | `trailing_only_offset_is_reached` | Only apply trailing stoploss when the offset is reached. [stoploss documentation](stoploss.md). [Strategy Override](#parameters-in-the-strategy). <br>*Defaults to `false`.*  <br> **Datatype:** Boolean
-| `fee` | Fee used during backtesting / dry-runs. Should normally not be configured, which has freqtrade fall back to the exchange default fee. Set as ratio (e.g. 0.001 = 0.1%). Fee is applied twice for each trade, once when buying, once when selling. <br> **Datatype:** Float (as ratio)
-| `futures_funding_rate` | User-specified funding rate to be used when historical funding rates are not available from the exchange. This does not overwrite real historical rates. It is recommended that this be set to 0 unless you are testing a specific coin and you understand how the funding rate will affect freqtrade's profit calculations. [More information here](leverage.md#unavailable-funding-rates) <br>*Defaults to `None`.*<br> **Datatype:** Float
+| `fee` | Fee used during backtesting / dry-runs. Should normally not be configured, which has uorbtrade fall back to the exchange default fee. Set as ratio (e.g. 0.001 = 0.1%). Fee is applied twice for each trade, once when buying, once when selling. <br> **Datatype:** Float (as ratio)
+| `futures_funding_rate` | User-specified funding rate to be used when historical funding rates are not available from the exchange. This does not overwrite real historical rates. It is recommended that this be set to 0 unless you are testing a specific coin and you understand how the funding rate will affect uorbtrade's profit calculations. [More information here](leverage.md#unavailable-funding-rates) <br>*Defaults to `None`.*<br> **Datatype:** Float
 | `trading_mode` | Specifies if you want to trade regularly, trade with leverage, or trade contracts whose prices are derived from matching cryptocurrency prices. [leverage documentation](leverage.md). <br>*Defaults to `"spot"`.*  <br> **Datatype:** String
 | `margin_mode` | When trading with leverage, this determines if the collateral owned by the trader will be shared or isolated to each trading pair [leverage documentation](leverage.md). <br> **Datatype:** String
 | `liquidation_buffer` | A ratio specifying how large of a safety net to place between the liquidation price and the stoploss to prevent a position from reaching the liquidation price [leverage documentation](leverage.md). <br>*Defaults to `0.05`.*  <br> **Datatype:** Float
@@ -233,7 +233,7 @@ Mandatory parameters are marked as **Required**, which means that they are requi
 | `exchange.unknown_fee_rate` | Fallback value to use when calculating trading fees. This can be useful for exchanges which have fees in non-tradable currencies. The value provided here will be multiplied with the "fee cost".<br>*Defaults to `None`*<br> **Datatype:** float
 | `exchange.log_responses` | Log relevant exchange responses. For debug mode only - use with care.<br>*Defaults to `false`*<br> **Datatype:** Boolean
 | `exchange.only_from_ccxt` | Prevent data-download from data.binance.vision. Leaving this as false can greatly speed up downloads, but may be problematic if the site is not available.<br>*Defaults to `false`*<br> **Datatype:** Boolean
-| `experimental.block_bad_exchanges` | Block exchanges known to not work with freqtrade. Leave on default unless you want to test if that exchange works now. <br>*Defaults to `true`.* <br> **Datatype:** Boolean
+| `experimental.block_bad_exchanges` | Block exchanges known to not work with uorbtrade. Leave on default unless you want to test if that exchange works now. <br>*Defaults to `true`.* <br> **Datatype:** Boolean
 | | **Plugins**
 | `pairlists` | Define one or more pairlists to be used. [More information](plugins.md#pairlists-and-pairlist-handlers). <br>*Defaults to `StaticPairList`.*  <br> **Datatype:** List of Dicts
 | | **Telegram**
@@ -263,7 +263,7 @@ Mandatory parameters are marked as **Required**, which means that they are requi
 | `api_server.username` | Username for API server. See the [API Server documentation](rest-api.md) for more details. <br>**Keep it in secret, do not disclose publicly.**<br> **Datatype:** String
 | `api_server.password` | Password for API server. See the [API Server documentation](rest-api.md) for more details. <br>**Keep it in secret, do not disclose publicly.**<br> **Datatype:** String
 | `api_server.ws_token` | API token for the Message WebSocket. See the [API Server documentation](rest-api.md) for more details.  <br>**Keep it in secret, do not disclose publicly.** <br> **Datatype:** String
-| `bot_name` | Name of the bot. Passed via API to a client - can be shown to distinguish / name bots.<br> *Defaults to `freqtrade`*<br> **Datatype:** String
+| `bot_name` | Name of the bot. Passed via API to a client - can be shown to distinguish / name bots.<br> *Defaults to `uorbtrade`*<br> **Datatype:** String
 | `external_message_consumer` | Enable [Producer/Consumer mode](producer-consumer.md) for more details. <br> **Datatype:** Dict
 | | **Other**
 | `initial_state` | Defines the initial application state. If set to stopped, then the bot has to be explicitly started via `/start` RPC command. <br>*Defaults to `stopped`.* <br> **Datatype:** Enum, either `running`, `paused` or `stopped`
@@ -322,14 +322,14 @@ The minimum stake amount will depend on exchange and pair and is usually listed 
 Assuming the minimum tradable amount for XRP/USD is 20 XRP (given by the exchange), and the price is 0.6\$, the minimum stake amount to buy this pair is `20 * 0.6 ~= 12`.
 This exchange has also a limit on USD - where all orders must be > 10\$ - which however does not apply in this case.
 
-To guarantee safe execution, freqtrade will not allow buying with a stake-amount of 10.1\$, instead, it'll make sure that there's enough space to place a stoploss below the pair (+ an offset, defined by `amount_reserve_percent`, which defaults to 5%).
+To guarantee safe execution, uorbtrade will not allow buying with a stake-amount of 10.1\$, instead, it'll make sure that there's enough space to place a stoploss below the pair (+ an offset, defined by `amount_reserve_percent`, which defaults to 5%).
 
 With a reserve of 5%, the minimum stake amount would be ~12.6\$ (`12 * (1 + 0.05)`). If we take into account a stoploss of 10% on top of that - we'd end up with a value of ~14\$ (`12.6 / (1 - 0.1)`).
 
 To limit this calculation in case of large stoploss values, the calculated minimum stake-limit will never be more than 50% above the real limit.
 
 !!! Warning
-    Since the limits on exchanges are usually stable and are not updated often, some pairs can show pretty high minimum limits, simply because the price increased a lot since the last limit adjustment by the exchange. Freqtrade adjusts the stake-amount to this value, unless it's > 30% more than the calculated/desired stake-amount - in which case the trade is rejected.
+    Since the limits on exchanges are usually stable and are not updated often, some pairs can show pretty high minimum limits, simply because the price increased a lot since the last limit adjustment by the exchange. Uorbtrade adjusts the stake-amount to this value, unless it's > 30% more than the calculated/desired stake-amount - in which case the trade is rejected.
 
 #### Dry-run wallet
 
@@ -353,7 +353,7 @@ Command line options (`--dry-run-wallet`) can be used to override the configurat
 #### Tradable balance
 
 By default, the bot assumes that the `complete amount - 1%` is at it's disposal, and when using [dynamic stake amount](#dynamic-stake-amount), it will split the complete balance into `max_open_trades` buckets per trade.
-Freqtrade will reserve 1% for eventual fees when entering a trade and will therefore not touch that by default.
+Uorbtrade will reserve 1% for eventual fees when entering a trade and will therefore not touch that by default.
 
 You can configure the "untouched" amount by using the `tradable_balance_ratio` setting.
 
@@ -476,8 +476,8 @@ If it is not set in either Strategy or Configuration, a default of 1000% `{"0": 
 ### Understand force_entry_enable
 
 The `force_entry_enable` configuration parameter enables the usage of force-enter (`/forcelong`, `/forceshort`) commands via Telegram and REST API.
-For security reasons, it's disabled by default, and freqtrade will show a warning message on startup if enabled.
-For example, you can send `/forceenter ETH/BTC` to the bot, which will result in freqtrade buying the pair and holds it until a regular exit-signal (ROI, stoploss, /forceexit) appears.
+For security reasons, it's disabled by default, and uorbtrade will show a warning message on startup if enabled.
+For example, you can send `/forceenter ETH/BTC` to the bot, which will result in uorbtrade buying the pair and holds it until a regular exit-signal (ROI, stoploss, /forceexit) appears.
 
 This can be dangerous with some strategies, so use with care.
 
@@ -612,7 +612,7 @@ The possible values are: `GTC` (default), `FOK` or `IOC`.
 
 ### Fiat conversion
 
-Freqtrade uses the Coingecko API to convert the coin value to it's corresponding fiat value for the Telegram reports.
+Uorbtrade uses the Coingecko API to convert the coin value to it's corresponding fiat value for the Telegram reports.
 The FIAT currency can be set in the configuration file as `fiat_display_currency`.
 
 Removing `fiat_display_currency` completely from the configuration will skip initializing coingecko, and will not show any FIAT currency conversion. This has no importance for the correct functioning of the bot.
@@ -651,16 +651,16 @@ In such cases, you may want to add your coingecko API key to the configuration.
 }
 ```
 
-Freqtrade supports both Demo and Pro coingecko API keys.
+Uorbtrade supports both Demo and Pro coingecko API keys.
 
 The Coingecko API key is NOT required for the bot to function correctly.
 It is only used for the conversion of coin to fiat in the Telegram reports, which usually also work without API key.
 
 ## Consuming exchange Websockets
 
-Freqtrade can consume websockets through ccxt.pro.
+Uorbtrade can consume websockets through ccxt.pro.
 
-Freqtrade aims ensure data is available at all times.
+Uorbtrade aims ensure data is available at all times.
 Should the websocket connection fail (or be disabled), the bot will fall back to REST API calls.
 
 Should you experience problems you suspect are caused by websockets, you can disable these via the setting `exchange.enable_ws`, which defaults to true.
@@ -686,7 +686,7 @@ Should you experience problems you suspect are caused by websockets, you can dis
 }
 ```
 
-Should you be required to use a proxy, please refer to the [proxy section](#using-a-proxy-with-freqtrade) for more information.
+Should you be required to use a proxy, please refer to the [proxy section](#using-a-proxy-with-uorbtrade) for more information.
 
 !!! Info "Rollout"
     We're rolling this out slowly, ensuring stability of your bots.
@@ -744,7 +744,7 @@ When switching to Production mode, please make sure to use a different / fresh d
 
 ### Setup your exchange account
 
-You will need to create API Keys (usually you get `key` and `secret`, some exchanges require an additional `password`) from the Exchange website and you'll need to insert this into the appropriate fields in the configuration or when asked by the `freqtrade new-config` command.
+You will need to create API Keys (usually you get `key` and `secret`, some exchanges require an additional `password`) from the Exchange website and you'll need to insert this into the appropriate fields in the configuration or when asked by the `uorbtrade new-config` command.
 API Keys are usually only required for live trading (trading for real money, bot running in "production mode", executing real orders on the exchange) and are not required for the bot running in dry-run (trade simulation) mode. When you set up the bot in dry-run mode, you may fill these fields with empty values.
 
 ### To switch your bot in production mode
@@ -777,19 +777,19 @@ You should also make sure to read the [Exchanges](exchanges.md) section of the d
 !!! Hint "Keep your secrets secret"
     To keep your secrets secret, we recommend using a 2nd configuration for your API keys.
     Simply use the above snippet in a new configuration file (e.g. `config-private.json`) and keep your settings in this file.
-    You can then start the bot with `freqtrade trade --config user_data/config.json --config user_data/config-private.json <...>` to have your keys loaded.
+    You can then start the bot with `uorbtrade trade --config user_data/config.json --config user_data/config-private.json <...>` to have your keys loaded.
 
     **NEVER** share your private configuration file or your exchange keys with anyone!
 
-## Using a proxy with Freqtrade
+## Using a proxy with Uorbtrade
 
-To use a proxy with freqtrade, export your proxy settings using the variables `"HTTP_PROXY"` and `"HTTPS_PROXY"` set to the appropriate values.
+To use a proxy with uorbtrade, export your proxy settings using the variables `"HTTP_PROXY"` and `"HTTPS_PROXY"` set to the appropriate values.
 This will have the proxy settings applied to everything (telegram, coingecko, ...) **except** for exchange requests.
 
 ``` bash
 export HTTP_PROXY="http://addr:port"
 export HTTPS_PROXY="http://addr:port"
-freqtrade
+uorbtrade
 ```
 
 ### Proxy exchange requests

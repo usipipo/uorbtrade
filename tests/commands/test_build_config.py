@@ -4,8 +4,8 @@ from unittest.mock import MagicMock
 import pytest
 import rapidjson
 
-from freqtrade.commands.build_config_commands import start_new_config
-from freqtrade.configuration.deploy_config import (
+from uorbtrade.commands.build_config_commands import start_new_config
+from uorbtrade.configuration.deploy_config import (
     ask_user_config,
     ask_user_overwrite,
     deploy_new_config,
@@ -13,7 +13,7 @@ from freqtrade.configuration.deploy_config import (
     validate_is_float,
     validate_is_int,
 )
-from freqtrade.exceptions import OperationalException
+from uorbtrade.exceptions import OperationalException
 from tests.conftest import get_args, log_has_re
 
 
@@ -47,7 +47,7 @@ def test_validate_is_int():
 def test_start_new_config(mocker, caplog, tmp_path, exchange, credential):
     config_path = tmp_path / "config.json"
     config_path.write_text('{"dry_run": false}')
-    mocker.patch("freqtrade.configuration.deploy_config.ask_user_overwrite", return_value=True)
+    mocker.patch("uorbtrade.configuration.deploy_config.ask_user_overwrite", return_value=True)
 
     sample_selections = {
         "max_open_trades": 3,
@@ -73,7 +73,7 @@ def test_start_new_config(mocker, caplog, tmp_path, exchange, credential):
         "api_server_ws_token": credential,
     }
     mocker.patch(
-        "freqtrade.configuration.deploy_config.ask_user_config", return_value=sample_selections
+        "uorbtrade.configuration.deploy_config.ask_user_config", return_value=sample_selections
     )
     args = ["new-config", "--config", str(config_path)]
     start_new_config(get_args(args))
@@ -164,7 +164,7 @@ def test_exchange_requires_password(exchange, expected):
 
 def test_start_new_config_exists(mocker, caplog):
     mocker.patch.object(Path, "exists", MagicMock(return_value=True))
-    mocker.patch("freqtrade.configuration.deploy_config.ask_user_overwrite", return_value=False)
+    mocker.patch("uorbtrade.configuration.deploy_config.ask_user_overwrite", return_value=False)
     args = ["new-config", "--config", "coolconfig.json"]
     with pytest.raises(OperationalException, match=r"Configuration .* already exists\."):
         start_new_config(get_args(args))
@@ -174,9 +174,9 @@ def test_start_new_config_cancelled_overwrite(mocker, tmp_path):
     config_path = tmp_path / "config.json"
     original_config = '{"dry_run": true}'
     config_path.write_text(original_config)
-    mocker.patch("freqtrade.configuration.deploy_config.ask_user_overwrite", return_value=True)
+    mocker.patch("uorbtrade.configuration.deploy_config.ask_user_overwrite", return_value=True)
     mocker.patch(
-        "freqtrade.configuration.deploy_config.ask_user_config",
+        "uorbtrade.configuration.deploy_config.ask_user_config",
         side_effect=OperationalException("User interrupted interactive questions."),
     )
 
@@ -191,14 +191,14 @@ def test_ask_user_overwrite(mocker):
     Once https://github.com/tmbo/questionary/issues/35 is implemented, improve this test.
     """
     prompt_mock = mocker.patch(
-        "freqtrade.configuration.deploy_config.prompt", return_value={"overwrite": False}
+        "uorbtrade.configuration.deploy_config.prompt", return_value={"overwrite": False}
     )
     assert not ask_user_overwrite(Path("test.json"))
     assert prompt_mock.call_count == 1
 
     prompt_mock.reset_mock()
     prompt_mock = mocker.patch(
-        "freqtrade.configuration.deploy_config.prompt", return_value={"overwrite": True}
+        "uorbtrade.configuration.deploy_config.prompt", return_value={"overwrite": True}
     )
     assert ask_user_overwrite(Path("test.json"))
     assert prompt_mock.call_count == 1
@@ -209,7 +209,7 @@ def test_ask_user_config(mocker):
     Once https://github.com/tmbo/questionary/issues/35 is implemented, improve this test.
     """
     prompt_mock = mocker.patch(
-        "freqtrade.configuration.deploy_config.prompt", return_value={"overwrite": False}
+        "uorbtrade.configuration.deploy_config.prompt", return_value={"overwrite": False}
     )
     answers = ask_user_config()
     assert isinstance(answers, dict)
@@ -222,7 +222,7 @@ def test_ask_user_config(mocker):
     assert questions["stake_amount"]["filter"]("0.5") == 0.5
     assert questions["max_open_trades"]["filter"]("-1") == -1
 
-    prompt_mock = mocker.patch("freqtrade.configuration.deploy_config.prompt", return_value={})
+    prompt_mock = mocker.patch("uorbtrade.configuration.deploy_config.prompt", return_value={})
 
     with pytest.raises(OperationalException, match=r"User interrupted interactive questions\."):
         ask_user_config()

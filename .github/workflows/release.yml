@@ -13,7 +13,7 @@ jobs:
     name: "Create GitHub release"
     runs-on: ubuntu-26.04
     if: >
-      github.repository == 'freqtrade/freqtrade' &&
+      github.repository == 'uorbtrade/uorbtrade' &&
       github.event.pull_request.merged == true &&
       github.event.pull_request.head.ref == 'new_release' &&
       github.event.pull_request.head.repo.full_name == github.repository
@@ -42,7 +42,7 @@ jobs:
           PR_BODY: ${{ github.event.pull_request.body }}
           MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
         run: |
-          FT_VERSION=$(grep -oP '^__version__ = "\K[^"]+' freqtrade/__init__.py)
+          FT_VERSION=$(grep -oP '^__version__ = "\K[^"]+' uorbtrade/__init__.py)
           # Set early, so a failure notification still names the version.
           echo "version=${FT_VERSION}" >> "$GITHUB_OUTPUT"
           if [[ "$FT_VERSION" == *-dev ]]; then
@@ -68,6 +68,6 @@ jobs:
         if: always()
         with:
           status: ${{ job.status }}
-          title: Freqtrade release ${{ steps.release.outputs.version }}
+          title: Uorbtrade release ${{ steps.release.outputs.version }}
           url: ${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ steps.release.outputs.version }}
           webhook: ${{ secrets.DISCORD_WEBHOOK }}

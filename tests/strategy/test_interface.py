@@ -10,26 +10,26 @@ from unittest.mock import MagicMock
 import pytest
 from pandas import DataFrame, concat
 
-from freqtrade.configuration import TimeRange
-from freqtrade.constants import CUSTOM_TAG_MAX_LENGTH
-from freqtrade.data.dataprovider import DataProvider
-from freqtrade.data.history import load_data
-from freqtrade.enums import ExitCheckTuple, ExitType, SignalDirection
-from freqtrade.exceptions import (
+from uorbtrade.configuration import TimeRange
+from uorbtrade.constants import CUSTOM_TAG_MAX_LENGTH
+from uorbtrade.data.dataprovider import DataProvider
+from uorbtrade.data.history import load_data
+from uorbtrade.enums import ExitCheckTuple, ExitType, SignalDirection
+from uorbtrade.exceptions import (
     ConfigurationError,
     DependencyException,
     OperationalException,
     StrategyError,
 )
-from freqtrade.persistence import PairLocks, Trade
-from freqtrade.resolvers import StrategyResolver
-from freqtrade.strategy.hyper import detect_all_parameters
-from freqtrade.strategy.parameters import (
+from uorbtrade.persistence import PairLocks, Trade
+from uorbtrade.resolvers import StrategyResolver
+from uorbtrade.strategy.hyper import detect_all_parameters
+from uorbtrade.strategy.parameters import (
     IntParameter,
 )
-from freqtrade.strategy.strategy_validation import StrategyResultValidator
-from freqtrade.util import dt_now
-from freqtrade.util.datetime_helpers import dt_now_no_micro
+from uorbtrade.strategy.strategy_validation import StrategyResultValidator
+from uorbtrade.util import dt_now
+from uorbtrade.util.datetime_helpers import dt_now_no_micro
 from tests.conftest import CURRENT_TEST_STRATEGY, TRADE_SIDES, log_has, log_has_re
 
 from .strats.strategy_test_v3 import StrategyTestV3
@@ -284,7 +284,7 @@ def test_assert_df_raise(mocker, caplog, ohlcv_history):
     mocker.patch.object(_STRATEGY.dp, "ohlcv", return_value=ohlcv_history)
     mocker.patch.object(_STRATEGY.dp, "get_analyzed_dataframe", return_value=(mocked_history, 0))
     mocker.patch(
-        "freqtrade.strategy.interface.StrategyResultValidator.assert_df",
+        "uorbtrade.strategy.interface.StrategyResultValidator.assert_df",
         side_effect=StrategyError("Dataframe returned..."),
     )
     _STRATEGY.analyze_pair("xyz")
@@ -352,7 +352,7 @@ def test_advise_all_indicators_copy(mocker, default_conf, testdatadir) -> None:
     strategy = StrategyResolver.load_strategy(default_conf)
     # Echo the (copied) dataframe back unmodified, so assert_df's length/close/date checks pass.
     aimock = mocker.patch(
-        "freqtrade.strategy.interface.IStrategy.advise_indicators",
+        "uorbtrade.strategy.interface.IStrategy.advise_indicators",
         side_effect=lambda dataframe, metadata: dataframe,
     )
     timerange = TimeRange.parse_timerange("1510694220-1510700340")
@@ -948,7 +948,7 @@ def test_analyze_ticker_default(ohlcv_history, mocker, caplog) -> None:
     entry_mock = MagicMock(side_effect=lambda x, meta: x)
     exit_mock = MagicMock(side_effect=lambda x, meta: x)
     mocker.patch.multiple(
-        "freqtrade.strategy.interface.IStrategy",
+        "uorbtrade.strategy.interface.IStrategy",
         advise_indicators=ind_mock,
         advise_entry=entry_mock,
         advise_exit=exit_mock,
@@ -978,7 +978,7 @@ def test__analyze_ticker_internal_skip_analyze(ohlcv_history, mocker, caplog) ->
     entry_mock = MagicMock(side_effect=lambda x, meta: x)
     exit_mock = MagicMock(side_effect=lambda x, meta: x)
     mocker.patch.multiple(
-        "freqtrade.strategy.interface.IStrategy",
+        "uorbtrade.strategy.interface.IStrategy",
         advise_indicators=ind_mock,
         advise_entry=entry_mock,
         advise_exit=exit_mock,
@@ -1247,7 +1247,7 @@ def test_auto_hyperopt_interface_loadparams(default_conf, mocker, caplog):
         },
     }
     mocker.patch(
-        "freqtrade.strategy.hyper.HyperoptTools.load_params_from_file", return_value=expected_result
+        "uorbtrade.strategy.hyper.HyperoptTools.load_params_from_file", return_value=expected_result
     )
     PairLocks.timeframe = default_conf["timeframe"]
     strategy = StrategyResolver.load_strategy(default_conf)
@@ -1265,13 +1265,13 @@ def test_auto_hyperopt_interface_loadparams(default_conf, mocker, caplog):
     }
 
     mocker.patch(
-        "freqtrade.strategy.hyper.HyperoptTools.load_params_from_file", return_value=expected_result
+        "uorbtrade.strategy.hyper.HyperoptTools.load_params_from_file", return_value=expected_result
     )
     with pytest.raises(OperationalException, match=r"Invalid parameter file provided\."):
         StrategyResolver.load_strategy(default_conf)
 
     mocker.patch(
-        "freqtrade.strategy.hyper.HyperoptTools.load_params_from_file",
+        "uorbtrade.strategy.hyper.HyperoptTools.load_params_from_file",
         MagicMock(side_effect=ValueError()),
     )
 
@@ -1284,7 +1284,7 @@ def test_auto_hyperopt_params_shared_base_class(default_conf, tmp_path):
     # The base module is imported via sys.modules - so its class is not re-created per load.
     (tmp_path / "ft_shared_base.py").write_text(
         dedent("""
-    from freqtrade.strategy import IStrategy, IntParameter
+    from uorbtrade.strategy import IStrategy, IntParameter
     class SharedBase(IStrategy):
         buy_params = {}
         buy_rsi = IntParameter(10, 50, default=30, space='buy')

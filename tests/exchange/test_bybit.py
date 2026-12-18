@@ -4,8 +4,8 @@ from unittest.mock import AsyncMock, MagicMock, PropertyMock
 
 import pytest
 
-from freqtrade.enums import MarginMode, RunMode, TradingMode
-from freqtrade.util import dt_utc
+from uorbtrade.enums import MarginMode, RunMode, TradingMode
+from uorbtrade.util import dt_utc
 from tests.conftest import EXMS, get_patched_exchange, log_has
 from tests.exchange.test_exchange import ccxt_exceptionhandlers
 

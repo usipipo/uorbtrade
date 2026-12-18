@@ -1,7 +1,7 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "github>freqtrade/renovate-config"
+    "github>uorbtrade/renovate-config"
   ],
   "timezone": "Europe/Berlin",
   "constraints": {

@@ -1,7 +1,7 @@
-# Freqtrade Client
+# Uorbtrade Client
 
-# ![freqtrade](https://raw.githubusercontent.com/freqtrade/freqtrade/develop/docs/assets/freqtrade_poweredby.svg)
+# ![uorbtrade](https://raw.githubusercontent.com/uorbtrade/uorbtrade/develop/docs/assets/uorbtrade_poweredby.svg)
 
-Provides a minimal rest client for the freqtrade rest api.
+Provides a minimal rest client for the uorbtrade rest api.
 
-Please check out the [main project](https://github.com/freqtrade/freqtrade) for more information or details.
+Please check out the [main project](https://github.com/uorbtrade/uorbtrade) for more information or details.

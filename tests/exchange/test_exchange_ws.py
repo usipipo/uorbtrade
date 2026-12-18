@@ -8,10 +8,10 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from ccxt import NotSupported
 
-from freqtrade.enums import CandleType
-from freqtrade.exceptions import TemporaryError
-from freqtrade.exchange.exchange_ws import ExchangeWS
-from freqtrade.util import dt_ts
+from uorbtrade.enums import CandleType
+from uorbtrade.exceptions import TemporaryError
+from uorbtrade.exchange.exchange_ws import ExchangeWS
+from uorbtrade.util import dt_ts
 from ft_client.test_client.test_rest_client import log_has_re
 
 
@@ -34,7 +34,7 @@ def ws_loop():
 def test_exchangews_init(mocker):
     config = MagicMock()
     ccxt_object = MagicMock()
-    mocker.patch("freqtrade.exchange.exchange_ws.ExchangeWS._start_forever", MagicMock())
+    mocker.patch("uorbtrade.exchange.exchange_ws.ExchangeWS._start_forever", MagicMock())
 
     exchange_ws = ExchangeWS(config, ccxt_object)
     sleep(0.1)
@@ -55,7 +55,7 @@ def test_exchangews_cleanup_error(mocker, caplog):
     config = MagicMock()
     ccxt_object = MagicMock()
     ccxt_object.close = AsyncMock(side_effect=Exception("Test"))
-    mocker.patch("freqtrade.exchange.exchange_ws.ExchangeWS._start_forever", MagicMock())
+    mocker.patch("uorbtrade.exchange.exchange_ws.ExchangeWS._start_forever", MagicMock())
 
     exchange_ws = ExchangeWS(config, ccxt_object)
     patch_eventloop_threading(exchange_ws)
@@ -71,7 +71,7 @@ def test_exchangews_cleanup_error(mocker, caplog):
 def test_exchangews_reset_connections_timeout_and_exception(mocker, caplog):
     config = MagicMock()
     ccxt_object = MagicMock()
-    mocker.patch("freqtrade.exchange.exchange_ws.ExchangeWS._start_forever", MagicMock())
+    mocker.patch("uorbtrade.exchange.exchange_ws.ExchangeWS._start_forever", MagicMock())
 
     exchange_ws = ExchangeWS(config, ccxt_object)
     exchange_ws._loop = MagicMock()
@@ -92,7 +92,7 @@ def test_exchangews_reset_connections_timeout_and_exception(mocker, caplog):
     fake_run_coroutine_threadsafe.calls = 0
 
     mock_run = mocker.patch(
-        "freqtrade.exchange.exchange_ws.asyncio.run_coroutine_threadsafe",
+        "uorbtrade.exchange.exchange_ws.asyncio.run_coroutine_threadsafe",
         side_effect=fake_run_coroutine_threadsafe,
     )
 
@@ -113,7 +113,7 @@ def test_exchangews_reset_connections_timeout_and_exception(mocker, caplog):
 def test_exchangews_cleanup_thread_timeout_warning(mocker, caplog):
     config = MagicMock()
     ccxt_object = MagicMock()
-    mocker.patch("freqtrade.exchange.exchange_ws.ExchangeWS._start_forever", MagicMock())
+    mocker.patch("uorbtrade.exchange.exchange_ws.ExchangeWS._start_forever", MagicMock())
 
     exchange_ws = ExchangeWS(config, ccxt_object)
     exchange_ws._loop = MagicMock()
@@ -132,8 +132,8 @@ def test_exchangews_cleanup_thread_timeout_warning(mocker, caplog):
 def test_exchangews_schedule_ohlcv_loop_not_ready(mocker, caplog):
     config = MagicMock()
     ccxt_object = MagicMock()
-    mocker.patch("freqtrade.exchange.exchange_ws.ExchangeWS._start_forever", MagicMock())
-    run_threadsafe = mocker.patch("freqtrade.exchange.exchange_ws.asyncio.run_coroutine_threadsafe")
+    mocker.patch("uorbtrade.exchange.exchange_ws.ExchangeWS._start_forever", MagicMock())
+    run_threadsafe = mocker.patch("uorbtrade.exchange.exchange_ws.asyncio.run_coroutine_threadsafe")
 
     exchange_ws = ExchangeWS(config, ccxt_object)
     exchange_ws.schedule_ohlcv("ETH/BTC", "1m", CandleType.SPOT)
@@ -188,7 +188,7 @@ async def test_exchangews_ohlcv(mocker, time_machine, caplog):
     ccxt_object.close = AsyncMock()
     time_machine.move_to("2024-11-01 01:00:02 +00:00")
 
-    mocker.patch("freqtrade.exchange.exchange_ws.ExchangeWS._start_forever", MagicMock())
+    mocker.patch("uorbtrade.exchange.exchange_ws.ExchangeWS._start_forever", MagicMock())
 
     exchange_ws = ExchangeWS(config, ccxt_object)
     patch_eventloop_threading(exchange_ws)
@@ -275,7 +275,7 @@ async def test_exchangews_get_ohlcv(mocker, caplog):
             ],
         }
     }
-    mocker.patch("freqtrade.exchange.exchange_ws.ExchangeWS._start_forever", MagicMock())
+    mocker.patch("uorbtrade.exchange.exchange_ws.ExchangeWS._start_forever", MagicMock())
 
     exchange_ws = ExchangeWS(config, ccxt_object)
     exchange_ws._klines_last_refresh = {
@@ -340,7 +340,7 @@ async def test_exchangews_get_ohlcv_missing_refresh_date(mocker, caplog):
             ]
         }
     }
-    mocker.patch("freqtrade.exchange.exchange_ws.ExchangeWS._start_forever", MagicMock())
+    mocker.patch("uorbtrade.exchange.exchange_ws.ExchangeWS._start_forever", MagicMock())
 
     exchange_ws = ExchangeWS(config, ccxt_object)
     exchange_ws._klines_last_refresh = {}
@@ -363,7 +363,7 @@ def test_exchangews_ohlcvs_deepcopy_and_retry(mocker):
             "1m": [[1, 2, 3, 4, 5, 6]],
         }
     }
-    mocker.patch("freqtrade.exchange.exchange_ws.ExchangeWS._start_forever", MagicMock())
+    mocker.patch("uorbtrade.exchange.exchange_ws.ExchangeWS._start_forever", MagicMock())
 
     exchange_ws = ExchangeWS(config, ccxt_object)
 
@@ -375,7 +375,7 @@ def test_exchangews_ohlcvs_deepcopy_and_retry(mocker):
             raise RuntimeError("copy failed")
         return [candle.copy() for candle in value]
 
-    mocker.patch("freqtrade.exchange.exchange_ws.deepcopy", deepcopy_side_effect)
+    mocker.patch("uorbtrade.exchange.exchange_ws.deepcopy", deepcopy_side_effect)
 
     result = exchange_ws.ohlcvs("ETH/USDT", "1m")
 
@@ -384,7 +384,7 @@ def test_exchangews_ohlcvs_deepcopy_and_retry(mocker):
     assert result is not ccxt_object.ohlcvs["ETH/USDT"]["1m"]
 
     # Fail all the time
-    mocker.patch("freqtrade.exchange.exchange_ws.deepcopy", side_effect=RuntimeError("copy failed"))
+    mocker.patch("uorbtrade.exchange.exchange_ws.deepcopy", side_effect=RuntimeError("copy failed"))
     with pytest.raises(TemporaryError, match=r"Error deepcopying: copy failed"):
         exchange_ws.ohlcvs("ETH/USDT", "1m")
 
@@ -394,7 +394,7 @@ def test_exchangews_ohlcvs_deepcopy_and_retry(mocker):
 def test_exchangews_get_ohlcv_with_refresh(mocker):
     config = MagicMock()
     ccxt_object = MagicMock()
-    mocker.patch("freqtrade.exchange.exchange_ws.ExchangeWS._start_forever", MagicMock())
+    mocker.patch("uorbtrade.exchange.exchange_ws.ExchangeWS._start_forever", MagicMock())
 
     exchange_ws = ExchangeWS(config, ccxt_object)
     ohlcvs_mock = mocker.patch.object(
@@ -428,7 +428,7 @@ def test_exchangews_get_orderbook(mocker, ws_loop):
         "nonce": 7,
     }
     ccxt_object.orderbooks = {"ETH/USDT": ob}
-    mocker.patch("freqtrade.exchange.exchange_ws.ExchangeWS._start_forever")
+    mocker.patch("uorbtrade.exchange.exchange_ws.ExchangeWS._start_forever")
 
     exchange_ws = ExchangeWS(config, ccxt_object)
     exchange_ws._loop = ws_loop
@@ -488,7 +488,7 @@ def test_exchangews_get_orderbook_fallbacks(mocker, caplog, ws_loop):
     ccxt_object = MagicMock()
     ccxt_object.close = AsyncMock()
     ccxt_object.orderbooks = {"ETH/USDT": {"bids": [[1, 2]], "asks": [[3, 4]]}}
-    mocker.patch("freqtrade.exchange.exchange_ws.ExchangeWS._start_forever")
+    mocker.patch("uorbtrade.exchange.exchange_ws.ExchangeWS._start_forever")
     caplog.set_level(logging.DEBUG)
 
     exchange_ws = ExchangeWS(config, ccxt_object)
@@ -503,7 +503,7 @@ def test_exchangews_get_orderbook_fallbacks(mocker, caplog, ws_loop):
     exchange_ws._loop = ws_loop
 
     # The copy itself blows up.
-    mocker.patch("freqtrade.exchange.exchange_ws.deepcopy", side_effect=RuntimeError("copy failed"))
+    mocker.patch("uorbtrade.exchange.exchange_ws.deepcopy", side_effect=RuntimeError("copy failed"))
     assert exchange_ws.get_orderbook("ETH/USDT", 10)["bids"] == []
     assert log_has_re("Exception while copying the websocket orderbook for ETH/USDT", caplog)
 
@@ -531,7 +531,7 @@ def test_exchangews_get_orderbook_fallbacks(mocker, caplog, ws_loop):
 def test_exchangews_orderbook_is_fresh(mocker, time_machine):
     config = MagicMock()
     ccxt_object = MagicMock()
-    mocker.patch("freqtrade.exchange.exchange_ws.ExchangeWS._start_forever")
+    mocker.patch("uorbtrade.exchange.exchange_ws.ExchangeWS._start_forever")
     time_machine.move_to("2024-11-01 01:00:00 +00:00", tick=False)
 
     exchange_ws = ExchangeWS(config, ccxt_object)
@@ -558,8 +558,8 @@ def test_exchangews_orderbook_is_fresh(mocker, time_machine):
 def test_exchangews_schedule_orderbook_loop_not_ready(mocker, caplog):
     config = MagicMock()
     ccxt_object = MagicMock()
-    mocker.patch("freqtrade.exchange.exchange_ws.ExchangeWS._start_forever")
-    run_threadsafe = mocker.patch("freqtrade.exchange.exchange_ws.asyncio.run_coroutine_threadsafe")
+    mocker.patch("uorbtrade.exchange.exchange_ws.ExchangeWS._start_forever")
+    run_threadsafe = mocker.patch("uorbtrade.exchange.exchange_ws.asyncio.run_coroutine_threadsafe")
 
     exchange_ws = ExchangeWS(config, ccxt_object)
     exchange_ws.schedule_orderbook("ETH/BTC")
@@ -575,7 +575,7 @@ def test_exchangews_schedule_orderbook_loop_not_ready(mocker, caplog):
 def test_exchangews_orderbook_stopped(mocker):
     config = MagicMock()
     ccxt_object = MagicMock()
-    mocker.patch("freqtrade.exchange.exchange_ws.ExchangeWS._start_forever")
+    mocker.patch("uorbtrade.exchange.exchange_ws.ExchangeWS._start_forever")
 
     exchange_ws = ExchangeWS(config, ccxt_object)
 
@@ -601,7 +601,7 @@ def test_exchangews_orderbook_stopped_no_unwatch_while_stopping(mocker):
     config = MagicMock()
     ccxt_object = MagicMock()
     ccxt_object.orderbooks = {}
-    mocker.patch("freqtrade.exchange.exchange_ws.ExchangeWS._start_forever", MagicMock())
+    mocker.patch("uorbtrade.exchange.exchange_ws.ExchangeWS._start_forever", MagicMock())
 
     exchange_ws = ExchangeWS(config, ccxt_object)
     exchange_ws._loop = MagicMock()
@@ -609,7 +609,7 @@ def test_exchangews_orderbook_stopped_no_unwatch_while_stopping(mocker):
     exchange_ws._stopping = True
 
     run_threadsafe = mocker.patch(
-        "freqtrade.exchange.exchange_ws.asyncio.run_coroutine_threadsafe",
+        "uorbtrade.exchange.exchange_ws.asyncio.run_coroutine_threadsafe",
     )
     exchange_ws._ob_scheduled.add("ETH/BTC")
     task = MagicMock()
@@ -645,7 +645,7 @@ async def test_exchangews_unwatch_orderbook(
     ccxt_object.has = has
     ccxt_object.un_watch_order_book_for_symbols = AsyncMock()
     ccxt_object.un_watch_order_book = AsyncMock()
-    mocker.patch("freqtrade.exchange.exchange_ws.ExchangeWS._start_forever")
+    mocker.patch("uorbtrade.exchange.exchange_ws.ExchangeWS._start_forever")
     caplog.set_level(logging.DEBUG)
 
     exchange_ws = ExchangeWS(config, ccxt_object, orderbook_depth=orderbook_depth)
@@ -682,7 +682,7 @@ async def test_exchangews_unwatch_orderbook_while_stopping(mocker, caplog):
     ccxt_object = MagicMock()
     ccxt_object.has = {"unWatchOrderBookForSymbols": True}
     ccxt_object.un_watch_order_book_for_symbols = AsyncMock()
-    mocker.patch("freqtrade.exchange.exchange_ws.ExchangeWS._start_forever", MagicMock())
+    mocker.patch("uorbtrade.exchange.exchange_ws.ExchangeWS._start_forever", MagicMock())
 
     exchange_ws = ExchangeWS(config, ccxt_object)
     exchange_ws._stopping = True
@@ -718,7 +718,7 @@ async def test_exchangews_watch_orderbook(mocker, time_machine, caplog):
     ccxt_object.close = AsyncMock()
     time_machine.move_to("2024-11-01 01:00:02 +00:00")
 
-    mocker.patch("freqtrade.exchange.exchange_ws.ExchangeWS._start_forever")
+    mocker.patch("uorbtrade.exchange.exchange_ws.ExchangeWS._start_forever")
 
     exchange_ws = ExchangeWS(config, ccxt_object, 50)
     patch_eventloop_threading(exchange_ws)
@@ -782,7 +782,7 @@ def test_exchangews_ohlcv_stopped_task_exception(mocker, caplog):
             ]
         }
     }
-    mocker.patch("freqtrade.exchange.exchange_ws.ExchangeWS._start_forever", MagicMock())
+    mocker.patch("uorbtrade.exchange.exchange_ws.ExchangeWS._start_forever", MagicMock())
 
     exchange_ws = ExchangeWS(config, ccxt_object)
     exchange_ws._loop = MagicMock()
@@ -805,7 +805,7 @@ def test_exchangews_ohlcv_stopped_task_exception(mocker, caplog):
         return completed_future
 
     run_threadsafe = mocker.patch(
-        "freqtrade.exchange.exchange_ws.asyncio.run_coroutine_threadsafe",
+        "uorbtrade.exchange.exchange_ws.asyncio.run_coroutine_threadsafe",
         side_effect=side_effect,
     )
 
@@ -825,7 +825,7 @@ def test_exchangews_continuous_stopped_no_unwatch_while_stopping(mocker):
     config = MagicMock()
     ccxt_object = MagicMock()
     ccxt_object.ohlcvs = {}
-    mocker.patch("freqtrade.exchange.exchange_ws.ExchangeWS._start_forever", MagicMock())
+    mocker.patch("uorbtrade.exchange.exchange_ws.ExchangeWS._start_forever", MagicMock())
 
     exchange_ws = ExchangeWS(config, ccxt_object)
     exchange_ws._loop = MagicMock()
@@ -837,7 +837,7 @@ def test_exchangews_continuous_stopped_no_unwatch_while_stopping(mocker):
         return MagicMock()
 
     run_threadsafe = mocker.patch(
-        "freqtrade.exchange.exchange_ws.asyncio.run_coroutine_threadsafe",
+        "uorbtrade.exchange.exchange_ws.asyncio.run_coroutine_threadsafe",
         side_effect=side_effect,
     )
     paircomb = ("ETH/USDT", "1m", CandleType.SPOT)
@@ -858,7 +858,7 @@ async def test_exchangews_unwatch_timeout(mocker, caplog):
     ccxt_object.has = {"unWatchOHLCVForSymbols": True, "unWatchOrderBookForSymbols": True}
     ccxt_object.un_watch_ohlcv_for_symbols = AsyncMock(side_effect=TimeoutError)
     ccxt_object.un_watch_order_book_for_symbols = AsyncMock(side_effect=TimeoutError)
-    mocker.patch("freqtrade.exchange.exchange_ws.ExchangeWS._start_forever", MagicMock())
+    mocker.patch("uorbtrade.exchange.exchange_ws.ExchangeWS._start_forever", MagicMock())
 
     exchange_ws = ExchangeWS(config, ccxt_object)
 
@@ -874,7 +874,7 @@ async def test_exchangews_unwatch_while_stopping(mocker, caplog):
     ccxt_object = MagicMock()
     ccxt_object.has = {"unWatchOHLCVForSymbols": True}
     ccxt_object.un_watch_ohlcv_for_symbols = AsyncMock()
-    mocker.patch("freqtrade.exchange.exchange_ws.ExchangeWS._start_forever", MagicMock())
+    mocker.patch("uorbtrade.exchange.exchange_ws.ExchangeWS._start_forever", MagicMock())
 
     exchange_ws = ExchangeWS(config, ccxt_object)
     exchange_ws._stopping = True

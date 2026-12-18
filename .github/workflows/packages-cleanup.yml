@@ -6,7 +6,7 @@ on:
       package_name:
         description: "Package name to clean up"
         required: false
-        default: "freqtrade"
+        default: "uorbtrade"
         type: string
 
   workflow_dispatch:
@@ -14,11 +14,11 @@ on:
       package_name:
         description: "Package name to clean up"
         required: false
-        default: "freqtrade"
+        default: "uorbtrade"
         type: choice
         options:
-          - "freqtrade"
-          - "freqtrade-devcontainer"
+          - "uorbtrade"
+          - "uorbtrade-devcontainer"
       delete-untagged:
         description: "Whether to delete only untagged images"
         required: false
@@ -30,7 +30,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PACKAGE_NAME: "freqtrade"
+  PACKAGE_NAME: "uorbtrade"
 
 permissions: {}
 
@@ -38,7 +38,7 @@ jobs:
   deploy-docker:
     name: "Delete Packages"
     runs-on: ubuntu-26.04
-    if: github.repository == 'freqtrade/freqtrade'
+    if: github.repository == 'uorbtrade/uorbtrade'
     permissions:
       packages: write # Needed to delete package versions
 

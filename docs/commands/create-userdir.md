@@ -1,5 +1,5 @@
 ``` output
-usage: freqtrade create-userdir [-h] [--userdir PATH] [--reset]
+usage: uorbtrade create-userdir [-h] [--userdir PATH] [--reset]
 
 options:
   -h, --help            show this help message and exit

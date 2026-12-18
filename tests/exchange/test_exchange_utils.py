@@ -14,9 +14,9 @@ from ccxt import (
     TRUNCATE,
 )
 
-from freqtrade.enums import RunMode
-from freqtrade.exceptions import OperationalException
-from freqtrade.exchange import (
+from uorbtrade.enums import RunMode
+from uorbtrade.exceptions import OperationalException
+from uorbtrade.exchange import (
     amount_to_contract_precision,
     amount_to_precision,
     date_minus_candles,
@@ -28,44 +28,44 @@ from freqtrade.exchange import (
     timeframe_to_resample_freq,
     timeframe_to_seconds,
 )
-from freqtrade.exchange.check_exchange import check_exchange
-from freqtrade.exchange.exchange_utils import _exchange_has_helper
-from freqtrade.util import dt_from_ts, dt_now, dt_utc
+from uorbtrade.exchange.check_exchange import check_exchange
+from uorbtrade.exchange.exchange_utils import _exchange_has_helper
+from uorbtrade.util import dt_from_ts, dt_now, dt_utc
 from tests.conftest import log_has_re
 
 
 def test_check_exchange(default_conf, caplog) -> None:
-    # Test an officially supported by Freqtrade team exchange
+    # Test an officially supported by Uorbtrade team exchange
     default_conf["runmode"] = RunMode.DRY_RUN
     default_conf.get("exchange").update({"name": "BINANCE"})
     assert check_exchange(default_conf)
     assert log_has_re(
-        r"Exchange .* is officially supported by the Freqtrade development team\.", caplog
+        r"Exchange .* is officially supported by the Uorbtrade development team\.", caplog
     )
     caplog.clear()
 
-    # Test an officially supported by Freqtrade team exchange
+    # Test an officially supported by Uorbtrade team exchange
     default_conf.get("exchange").update({"name": "binance"})
     assert check_exchange(default_conf)
     assert log_has_re(
-        r"Exchange \"binance\" is officially supported by the Freqtrade development team\.", caplog
+        r"Exchange \"binance\" is officially supported by the Uorbtrade development team\.", caplog
     )
     caplog.clear()
 
-    # Test an officially supported by Freqtrade team exchange
+    # Test an officially supported by Uorbtrade team exchange
     default_conf.get("exchange").update({"name": "binanceus"})
     assert check_exchange(default_conf)
     assert log_has_re(
-        r"Exchange \"binanceus\" is officially supported by the Freqtrade development team\.",
+        r"Exchange \"binanceus\" is officially supported by the Uorbtrade development team\.",
         caplog,
     )
     caplog.clear()
 
-    # Test an officially supported by Freqtrade team exchange - with remapping
+    # Test an officially supported by Uorbtrade team exchange - with remapping
     default_conf.get("exchange").update({"name": "okx"})
     assert check_exchange(default_conf)
     assert log_has_re(
-        r"Exchange \"okx\" is officially supported by the Freqtrade development team\.", caplog
+        r"Exchange \"okx\" is officially supported by the Uorbtrade development team\.", caplog
     )
     caplog.clear()
     # Test an available exchange, supported by ccxt
@@ -74,14 +74,14 @@ def test_check_exchange(default_conf, caplog) -> None:
     assert log_has_re(
         r"Exchange .* is known to the ccxt library, available for the bot, "
         r"but not officially supported "
-        r"by the Freqtrade development team\. .*",
+        r"by the Uorbtrade development team\. .*",
         caplog,
     )
     caplog.clear()
 
     # Test a 'bad' exchange, which known to have serious problems
     default_conf.get("exchange").update({"name": "poloniex"})
-    with pytest.raises(OperationalException, match=r"Exchange .* will not work with Freqtrade\..*"):
+    with pytest.raises(OperationalException, match=r"Exchange .* will not work with Uorbtrade\..*"):
         check_exchange(default_conf)
     caplog.clear()
 
@@ -91,7 +91,7 @@ def test_check_exchange(default_conf, caplog) -> None:
     assert log_has_re(
         r"Exchange .* is known to the ccxt library, available for the bot, "
         r"but not officially supported "
-        r"by the Freqtrade development team\. .*",
+        r"by the Uorbtrade development team\. .*",
         caplog,
     )
     caplog.clear()

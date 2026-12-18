@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from freqtrade.optimize.hyperopt.hyperopt_logger import logging_mp_handle, logging_mp_setup
+from uorbtrade.optimize.hyperopt.hyperopt_logger import logging_mp_handle, logging_mp_setup
 
 
 @pytest.fixture(autouse=True)
@@ -13,11 +13,11 @@ def reset_root_logging():
     root = logging.getLogger()
     handlers = root.handlers[:]
     level = root.level
-    ft_level = logging.getLogger("freqtrade").level
+    ft_level = logging.getLogger("uorbtrade").level
     yield
     root.handlers[:] = handlers
     root.setLevel(level)
-    logging.getLogger("freqtrade").setLevel(ft_level)
+    logging.getLogger("uorbtrade").setLevel(ft_level)
 
 
 def _queue_handlers():
@@ -32,7 +32,7 @@ def test_logging_mp_setup_main_process():
 
 def test_logging_mp_setup_child_process(mocker):
     mocker.patch(
-        "freqtrade.optimize.hyperopt.hyperopt_logger.current_process",
+        "uorbtrade.optimize.hyperopt.hyperopt_logger.current_process",
         return_value=SimpleNamespace(name="LokyProcess-1"),
     )
     q1 = Queue()

@@ -4,10 +4,10 @@ from unittest.mock import AsyncMock, MagicMock, PropertyMock
 import ccxt
 import pytest
 
-from freqtrade.enums import CandleType, MarginMode, TradingMode
-from freqtrade.exceptions import RetryableOrderError, TemporaryError
-from freqtrade.exchange.common import API_RETRY_COUNT
-from freqtrade.exchange.exchange import timeframe_to_minutes
+from uorbtrade.enums import CandleType, MarginMode, TradingMode
+from uorbtrade.exceptions import RetryableOrderError, TemporaryError
+from uorbtrade.exchange.common import API_RETRY_COUNT
+from uorbtrade.exchange.exchange import timeframe_to_minutes
 from tests.conftest import EXMS, get_markets, get_patched_exchange, log_has
 from tests.exchange.test_exchange import ccxt_exceptionhandlers
 
@@ -229,7 +229,7 @@ def test_get_maintenance_ratio_and_amt_okx(
     default_conf["margin_mode"] = "isolated"
     default_conf["dry_run"] = False
     mocker.patch.multiple(
-        "freqtrade.exchange.okx.Okx",
+        "uorbtrade.exchange.okx.Okx",
         exchange_has=MagicMock(return_value=True),
         load_leverage_tiers=MagicMock(
             return_value={
@@ -262,7 +262,7 @@ def test_get_max_leverage_okx_contract_tiers(
     default_conf["trading_mode"] = "futures"
     default_conf["margin_mode"] = "isolated"
     mocker.patch.multiple(
-        "freqtrade.exchange.okx.Okx",
+        "uorbtrade.exchange.okx.Okx",
         exchange_has=MagicMock(return_value=True),
         load_leverage_tiers=MagicMock(
             return_value={
@@ -394,7 +394,7 @@ def test_load_leverage_tiers_okx(
     okx_markets,
 ):
     default_conf["datadir"] = tmp_path
-    # fd_mock = mocker.patch('freqtrade.exchange.exchange.file_dump_json')
+    # fd_mock = mocker.patch('uorbtrade.exchange.exchange.file_dump_json')
     api_mock = MagicMock()
     type(api_mock).has = PropertyMock(
         return_value={
@@ -530,7 +530,7 @@ def test__set_leverage_okx(mocker, default_conf):
 @pytest.mark.usefixtures("init_persistence")
 def test_fetch_stoploss_order_okx(default_conf, mocker):
     default_conf["dry_run"] = False
-    mocker.patch("freqtrade.exchange.common.time.sleep")
+    mocker.patch("uorbtrade.exchange.common.time.sleep")
     api_mock = MagicMock()
     api_mock.fetch_order = MagicMock()
 

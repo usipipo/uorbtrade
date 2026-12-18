@@ -9,18 +9,18 @@ ENV PATH=/home/ftuser/.local/bin:$PATH
 ENV FT_APP_ENV="docker"
 
 # Prepare environment
-RUN mkdir /freqtrade \
+RUN mkdir /uorbtrade \
   && apt-get update \
   && apt-get -y install --no-install-recommends sudo libatlas3-base curl sqlite3 libgomp1 \
   && apt-get clean \
   && rm -rf /var/lib/apt/lists/* \
   && useradd -u 1000 -G sudo -U -m -s /bin/bash ftuser \
-  && chown ftuser:ftuser /freqtrade \
+  && chown ftuser:ftuser /uorbtrade \
   # Allow sudoers
   && echo "ftuser ALL=(ALL) NOPASSWD: /bin/chown" >> /etc/sudoers \
   && pip install --upgrade pip
 
-WORKDIR /freqtrade
+WORKDIR /uorbtrade
 
 # Install dependencies
 FROM base AS python-deps
@@ -31,7 +31,7 @@ RUN  apt-get update \
   && pip install --upgrade pip wheel
 
 # Install dependencies
-COPY --chown=ftuser:ftuser requirements.txt requirements-hyperopt.txt /freqtrade/
+COPY --chown=ftuser:ftuser requirements.txt requirements-hyperopt.txt /uorbtrade/
 USER ftuser
 RUN  pip install --user --no-cache-dir -r requirements-hyperopt.txt
 
@@ -42,12 +42,12 @@ COPY --from=python-deps --chown=ftuser:ftuser /home/ftuser/.local /home/ftuser/.
 
 USER ftuser
 # Install and execute
-COPY --chown=ftuser:ftuser . /freqtrade/
+COPY --chown=ftuser:ftuser . /uorbtrade/
 
 RUN pip install -e . --user --no-cache-dir \
-  && mkdir /freqtrade/user_data/ \
-  && freqtrade install-ui
+  && mkdir /uorbtrade/user_data/ \
+  && uorbtrade install-ui
 
-ENTRYPOINT ["freqtrade"]
+ENTRYPOINT ["uorbtrade"]
 # Default to trade mode
 CMD [ "trade" ]

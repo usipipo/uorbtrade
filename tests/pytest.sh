@@ -2,4 +2,4 @@
 
 echo "Running Unit tests"
 
-pytest --random-order --cov=freqtrade --cov-config=.coveragerc tests/
+pytest --random-order --cov=uorbtrade --cov-config=.coveragerc tests/

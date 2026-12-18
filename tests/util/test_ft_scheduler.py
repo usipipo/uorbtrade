@@ -2,8 +2,8 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from freqtrade.exceptions import OperationalException, TemporaryError
-from freqtrade.util import FtScheduler
+from uorbtrade.exceptions import OperationalException, TemporaryError
+from uorbtrade.util import FtScheduler
 from tests.conftest import log_has_re
 
 

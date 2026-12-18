@@ -4,8 +4,8 @@ from unittest.mock import ANY, MagicMock
 import pytest
 from requests.exceptions import ConnectionError as RequestsConnectionError
 
-from freqtrade_client import FtRestClient
-from freqtrade_client.ft_client import add_arguments, main_exec
+from uorbtrade_client import FtRestClient
+from uorbtrade_client.ft_client import add_arguments, main_exec
 
 
 def log_has_re(line, logs):
@@ -14,7 +14,7 @@ def log_has_re(line, logs):
 
 
 def get_rest_client():
-    client = FtRestClient("http://localhost:8080", "freqtrader", "password")
+    client = FtRestClient("http://localhost:8080", "uorbtrader", "password")
     client._session = MagicMock()
     request_mock = MagicMock()
     client._session.request = request_mock
@@ -22,12 +22,12 @@ def get_rest_client():
 
 
 def test_FtRestClient_init():
-    client = FtRestClient("http://localhost:8080", "freqtrader", "password")
+    client = FtRestClient("http://localhost:8080", "uorbtrader", "password")
     assert client is not None
     assert client._serverurl == "http://localhost:8080"
     assert client._session is not None
     assert client._session.auth is not None
-    assert client._session.auth == ("freqtrader", "password")
+    assert client._session.auth == ("uorbtrader", "password")
 
 
 @pytest.mark.parametrize("method", ["GET", "POST", "DELETE"])
@@ -155,7 +155,7 @@ def test_ft_client(mocker, capsys, caplog):
     captured = capsys.readouterr()
     assert "Possible commands" in captured.out
 
-    mock = mocker.patch("freqtrade_client.ft_client.FtRestClient._call")
+    mock = mocker.patch("uorbtrade_client.ft_client.FtRestClient._call")
     args = add_arguments(["--config", "tests/testdata/testconfigs/main_test_config.json", "ping"])
     main_exec(args)
     captured = capsys.readouterr()
@@ -195,9 +195,9 @@ def test_ft_client(mocker, capsys, caplog):
 )
 def test_ft_client_argparsing(mocker, params, expected_args, expected_kwargs, caplog):
     mocked_method = params.split(" ")[0]
-    mocker.patch("freqtrade_client.ft_client.load_config", return_value={}, autospec=True)
+    mocker.patch("uorbtrade_client.ft_client.load_config", return_value={}, autospec=True)
     mm = mocker.patch(
-        f"freqtrade_client.ft_client.FtRestClient.{mocked_method}", return_value={}, autospec=True
+        f"uorbtrade_client.ft_client.FtRestClient.{mocked_method}", return_value={}, autospec=True
     )
     args = add_arguments(params.split(" "))
     if isinstance(expected_kwargs, dict):

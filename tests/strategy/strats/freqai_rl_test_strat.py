@@ -4,7 +4,7 @@ from functools import reduce
 import talib.abstract as ta
 from pandas import DataFrame
 
-from freqtrade.strategy import IStrategy
+from uorbtrade.strategy import IStrategy
 
 
 logger = logging.getLogger(__name__)

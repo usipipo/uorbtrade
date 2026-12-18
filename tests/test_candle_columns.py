@@ -1,6 +1,6 @@
 import pytest
 
-from freqtrade.candle_columns import (
+from uorbtrade.candle_columns import (
     ALL_CANDLE_VALUE_COLUMNS,
     OHLCV_COLUMNS,
     candle_type_is_ohlcv,
@@ -8,8 +8,8 @@ from freqtrade.candle_columns import (
     get_candle_columns,
     get_candle_dtypes,
 )
-from freqtrade.constants import DEFAULT_DATAFRAME_COLUMNS
-from freqtrade.enums import CandleType
+from uorbtrade.constants import DEFAULT_DATAFRAME_COLUMNS
+from uorbtrade.enums import CandleType
 
 
 def test_default_dataframe_columns_reexport():

@@ -1,4 +1,4 @@
-name: Freqtrade CI
+name: Uorbtrade CI
 
 on:
   push:
@@ -80,7 +80,7 @@ jobs:
 
       - name: Check for version alignment
         run: |
-          python build_helpers/freqtrade_client_version_align.py
+          python build_helpers/uorbtrade_client_version_align.py
 
       - name: Tests
         if: (!(runner.os == 'Linux' && matrix.python-version == '3.14' && matrix.os == 'ubuntu-24.04'))
@@ -90,7 +90,7 @@ jobs:
       - name: Tests with Coveralls
         if: (runner.os == 'Linux' && matrix.python-version == '3.14' && matrix.os == 'ubuntu-24.04')
         run: |
-          pytest --random-order --cov=freqtrade --cov=freqtrade_client --cov-config=.coveragerc
+          pytest --random-order --cov=uorbtrade --cov=uorbtrade_client --cov-config=.coveragerc
 
       - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         if: (runner.os == 'Linux' && matrix.python-version == '3.14' && matrix.os == 'ubuntu-24.04')
@@ -142,18 +142,18 @@ jobs:
 
       - name: Backtesting (multi)
         run: |
-          freqtrade create-userdir --userdir user_data
+          uorbtrade create-userdir --userdir user_data
           cp tests/testdata/config.tests.json user_data/config.json
-          freqtrade new-strategy -s AwesomeStrategy
-          freqtrade new-strategy -s AwesomeStrategyMin --template minimal
-          freqtrade new-strategy -s AwesomeStrategyAdv --template advanced
-          freqtrade backtesting --datadir tests/testdata --strategy-list AwesomeStrategy AwesomeStrategyMin AwesomeStrategyAdv -i 5m
+          uorbtrade new-strategy -s AwesomeStrategy
+          uorbtrade new-strategy -s AwesomeStrategyMin --template minimal
+          uorbtrade new-strategy -s AwesomeStrategyAdv --template advanced
+          uorbtrade backtesting --datadir tests/testdata --strategy-list AwesomeStrategy AwesomeStrategyMin AwesomeStrategyAdv -i 5m
 
       - name: Hyperopt
         run: |
           cp tests/testdata/config.tests.json config.json
-          freqtrade create-userdir --userdir user_data
-          freqtrade hyperopt --datadir tests/testdata -e 6 --strategy SampleStrategy --hyperopt-loss SharpeHyperOptLossDaily --print-all
+          uorbtrade create-userdir --userdir user_data
+          uorbtrade hyperopt --datadir tests/testdata -e 6 --strategy SampleStrategy --hyperopt-loss SharpeHyperOptLossDaily --print-all
 
       - name: Run Ruff
         run: |
@@ -166,7 +166,7 @@ jobs:
       - name: Mypy
         if: ${{ matrix.os == 'ubuntu-24.04' || matrix.os == 'macos-15' }}
         run: |
-          mypy freqtrade scripts tests
+          mypy uorbtrade scripts tests
 
       - name: Run Pester tests (PowerShell)
         if: ${{ runner.os == 'Windows' }}
@@ -187,7 +187,7 @@ jobs:
         if: ${{ failure() && ( github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork == false) }}
         with:
           color: "#FF0000" # red
-          title: Freqtrade CI failed on ${{ matrix.os }} with Python ${{ matrix.python-version }}!
+          title: Uorbtrade CI failed on ${{ matrix.os }} with Python ${{ matrix.python-version }}!
           webhook: ${{ secrets.DISCORD_WEBHOOK }} # zizmor: ignore[secrets-outside-env] Intentionally not using environment variable.
 
   mypy-version-check:
@@ -254,7 +254,7 @@ jobs:
         if: failure() && ( github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork == false)
         with:
           color: "#FF0000" # red
-          title: Freqtrade doc test failed!
+          title: Uorbtrade doc test failed!
           webhook: ${{ secrets.DISCORD_WEBHOOK }} # zizmor: ignore[secrets-outside-env] Intentionally not using environment variable.
 
   build-linux-online:
@@ -297,7 +297,7 @@ jobs:
     needs: [build, build-linux-online]
     runs-on: ubuntu-26.04
     # Discord notification can't handle schedule events
-    if: github.event_name != 'schedule' && github.repository == 'freqtrade/freqtrade'
+    if: github.event_name != 'schedule' && github.repository == 'uorbtrade/uorbtrade'
     steps:
       - name: Discord notification
         uses: sarisia/actions-status-discord@eb045afee445dc055c18d3d90bd0f244fd062708 # v1.16.0
@@ -342,7 +342,7 @@ jobs:
       - name: Upload artifacts 📦
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: freqtrade-build
+          name: uorbtrade-build
           path: |
             dist
           retention-days: 10
@@ -354,7 +354,7 @@ jobs:
       - name: Upload artifacts 📦
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: freqtrade-client-build
+          name: uorbtrade-client-build
           path: |
             ft_client/dist
           retention-days: 10
@@ -366,7 +366,7 @@ jobs:
     if: (github.event_name == 'release')
     environment:
       name: testpypi
-      url: https://test.pypi.org/p/freqtrade
+      url: https://test.pypi.org/p/uorbtrade
     permissions:
       id-token: write # Needed for pypa/gh-action-pypi-publish
 
@@ -378,7 +378,7 @@ jobs:
       - name: Download artifact  📦
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: freqtrade*-build
+          pattern: uorbtrade*-build
           path: dist
           merge-multiple: true
 
@@ -394,7 +394,7 @@ jobs:
     if: (github.event_name == 'release')
     environment:
       name: pypi
-      url: https://pypi.org/p/freqtrade
+      url: https://pypi.org/p/uorbtrade
     permissions:
       id-token: write # Needed for pypa/gh-action-pypi-publish
 
@@ -406,7 +406,7 @@ jobs:
       - name: Download artifact  📦
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: freqtrade*-build
+          pattern: uorbtrade*-build
           path: dist
           merge-multiple: true
 
@@ -416,7 +416,7 @@ jobs:
   docker-build:
     name: "Docker Build and Deploy"
     needs: [build]
-    if: (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'release') && github.repository == 'freqtrade/freqtrade'
+    if: (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'release') && github.repository == 'uorbtrade/uorbtrade'
     uses: $/.github/workflows/docker-build.yml
     permissions:
       packages: write # Needed to push package versions
@@ -430,8 +430,8 @@ jobs:
     name: "Docker Package Cleanup"
     uses: $/.github/workflows/packages-cleanup.yml
     # Only run on push, schedule, or release events
-    if: (github.event_name == 'push' || github.event_name == 'schedule') && github.repository == 'freqtrade/freqtrade'
+    if: (github.event_name == 'push' || github.event_name == 'schedule') && github.repository == 'uorbtrade/uorbtrade'
     permissions:
       packages: write # Needed to delete package versions
     with:
-      package_name: "freqtrade"
+      package_name: "uorbtrade"

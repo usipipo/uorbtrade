@@ -7,12 +7,12 @@ import ccxt
 import pandas as pd
 import pytest
 
-from freqtrade.data.converter.trade_converter import trades_dict_to_list
-from freqtrade.enums import CandleType, MarginMode, RunMode, TradingMode
-from freqtrade.exceptions import DependencyException, InvalidOrderException, OperationalException
-from freqtrade.exchange.exchange_utils_timeframe import timeframe_to_seconds
-from freqtrade.persistence import Trade
-from freqtrade.util.datetime_helpers import dt_from_ts, dt_ts, dt_utc
+from uorbtrade.data.converter.trade_converter import trades_dict_to_list
+from uorbtrade.enums import CandleType, MarginMode, RunMode, TradingMode
+from uorbtrade.exceptions import DependencyException, InvalidOrderException, OperationalException
+from uorbtrade.exchange.exchange_utils_timeframe import timeframe_to_seconds
+from uorbtrade.persistence import Trade
+from uorbtrade.util.datetime_helpers import dt_from_ts, dt_ts, dt_utc
 from tests.conftest import EXMS, get_patched_exchange, log_has_re
 from tests.exchange.test_exchange import ccxt_exceptionhandlers
 
@@ -786,7 +786,7 @@ def patch_binance_vision_ohlcv(mocker, start, archive_end, api_end, timeframe):
     candle_mock = mocker.patch(f"{EXMS}._async_get_candle_history", return_value=candle_history)
     api_mock = mocker.patch(f"{EXMS}.get_historic_ohlcv", side_effect=get_historic_ohlcv)
     archive_mock = mocker.patch(
-        "freqtrade.exchange.binance.download_archive_ohlcv", side_effect=download_archive_ohlcv
+        "uorbtrade.exchange.binance.download_archive_ohlcv", side_effect=download_archive_ohlcv
     )
     return candle_mock, api_mock, archive_mock
 
@@ -1105,7 +1105,7 @@ async def test__async_get_trade_history_id_binance_fast(
 
     pair = "ETH/BTC"
     mocker.patch(
-        "freqtrade.exchange.binance.download_archive_trades",
+        "uorbtrade.exchange.binance.download_archive_trades",
         return_value=(pair, trades_dict_to_list(fetch_trades_result[-2:])),
     )
 
@@ -1151,7 +1151,7 @@ async def test__async_get_trade_history_id_binance_fast_listing_probe(
     listing_trades = fetch_trades_result[1:3]
     exchange._api_async.fetch_trades = AsyncMock(return_value=listing_trades, side_effect=error)
     dl_mock = mocker.patch(
-        "freqtrade.exchange.binance.download_archive_trades",
+        "uorbtrade.exchange.binance.download_archive_trades",
         return_value=(pair, trades_dict_to_list(fetch_trades_result[-2:])),
     )
 

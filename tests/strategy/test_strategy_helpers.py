@@ -4,11 +4,11 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from freqtrade.data.dataprovider import DataProvider
-from freqtrade.enums import CandleType, RunMode
-from freqtrade.resolvers.strategy_resolver import StrategyResolver
-from freqtrade.strategy import merge_informative_pair, stoploss_from_absolute, stoploss_from_open
-from freqtrade.strategy.informative_decorator import (
+from uorbtrade.data.dataprovider import DataProvider
+from uorbtrade.enums import CandleType, RunMode
+from uorbtrade.resolvers.strategy_resolver import StrategyResolver
+from uorbtrade.strategy import merge_informative_pair, stoploss_from_absolute, stoploss_from_open
+from uorbtrade.strategy.informative_decorator import (
     InformativeCache,
     InformativeCacheKey,
     _informative_dataframe_fingerprint,
@@ -421,7 +421,7 @@ def test_informative_decorator(mocker, default_conf_usdt, trading_mode):
         ).copy()
 
     mocker.patch(
-        "freqtrade.data.dataprovider.DataProvider.historic_ohlcv", side_effect=test_historic_ohlcv
+        "uorbtrade.data.dataprovider.DataProvider.historic_ohlcv", side_effect=test_historic_ohlcv
     )
 
     analyzed = strategy.advise_all_indicators(
@@ -621,7 +621,7 @@ def test_informative_decorator_cache(mocker, default_conf_usdt, runmode, expecte
         ).copy()
 
     mocker.patch(
-        "freqtrade.data.dataprovider.DataProvider.historic_ohlcv", side_effect=test_historic_ohlcv
+        "uorbtrade.data.dataprovider.DataProvider.historic_ohlcv", side_effect=test_historic_ohlcv
     )
 
     _ = strategy.advise_all_indicators(

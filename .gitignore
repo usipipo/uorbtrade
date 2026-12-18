@@ -1,4 +1,4 @@
-# Freqtrade rules
+# Uorbtrade rules
 config*.json
 *.sqlite
 *.sqlite-shm
@@ -12,9 +12,9 @@ user_data/*
 user_data/freqaimodels/*
 user_data/models/*
 user_data/notebooks/*
-freqtrade-plot.html
-freqtrade-profit-plot.html
-freqtrade/rpc/api_server/ui/*
+uorbtrade-plot.html
+uorbtrade-profit-plot.html
+uorbtrade/rpc/api_server/ui/*
 
 # Macos related
 .DS_Store

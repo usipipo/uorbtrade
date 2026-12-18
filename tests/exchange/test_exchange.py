@@ -12,10 +12,10 @@ import pytest
 from numpy import nan
 from pandas import DataFrame, to_datetime
 
-from freqtrade.constants import DEFAULT_DATAFRAME_COLUMNS
-from freqtrade.data.converter import ohlcv_to_dataframe
-from freqtrade.enums import CandleType, MarginMode, RunMode, TradingMode
-from freqtrade.exceptions import (
+from uorbtrade.constants import DEFAULT_DATAFRAME_COLUMNS
+from uorbtrade.data.converter import ohlcv_to_dataframe
+from uorbtrade.enums import CandleType, MarginMode, RunMode, TradingMode
+from uorbtrade.exceptions import (
     ConfigurationError,
     DDosProtection,
     DependencyException,
@@ -26,7 +26,7 @@ from freqtrade.exceptions import (
     PricingError,
     TemporaryError,
 )
-from freqtrade.exchange import (
+from uorbtrade.exchange import (
     Binance,
     Bybit,
     Exchange,
@@ -36,13 +36,13 @@ from freqtrade.exchange import (
     timeframe_to_msecs,
     timeframe_to_prev_date,
 )
-from freqtrade.exchange.common import (
+from uorbtrade.exchange.common import (
     API_FETCH_ORDER_RETRY_COUNT,
     API_RETRY_COUNT,
     calculate_backoff,
 )
-from freqtrade.resolvers.exchange_resolver import ExchangeResolver
-from freqtrade.util import dt_now, dt_ts, dt_utc
+from uorbtrade.resolvers.exchange_resolver import ExchangeResolver
+from uorbtrade.util import dt_now, dt_ts, dt_utc
 from tests.conftest import (
     EXMS,
     generate_test_data_raw,
@@ -118,7 +118,7 @@ def ccxt_exceptionhandlers(
     retries=API_RETRY_COUNT + 1,
     **kwargs,
 ):
-    with patch("freqtrade.exchange.common.time.sleep"):
+    with patch("uorbtrade.exchange.common.time.sleep"):
         with pytest.raises(DDosProtection):
             api_mock.__dict__[mock_ccxt_fun] = MagicMock(side_effect=ccxt.DDoSProtection("DDos"))
             exchange = get_patched_exchange(mocker, default_conf, api_mock, exchange=exchange_name)
@@ -141,7 +141,7 @@ def ccxt_exceptionhandlers(
 async def async_ccxt_exception(
     mocker, default_conf, api_mock, fun, mock_ccxt_fun, retries=API_RETRY_COUNT + 1, **kwargs
 ):
-    with patch("freqtrade.exchange.common.asyncio.sleep"):
+    with patch("uorbtrade.exchange.common.asyncio.sleep"):
         with pytest.raises(DDosProtection):
             api_mock.__dict__[mock_ccxt_fun] = MagicMock(side_effect=ccxt.DDoSProtection("Dooh"))
             exchange = get_patched_exchange(mocker, default_conf, api_mock)
@@ -189,7 +189,7 @@ def test_init(default_conf, mocker, caplog):
 )
 def test_exchange_ws_enable_per_stream(default_conf, mocker, enable_ws, exp_ohlcv, exp_orderbook):
     # Patch ExchangeWS to avoid spinning up a real websocket thread.
-    ws_mock = mocker.patch("freqtrade.exchange.exchange.ExchangeWS")
+    ws_mock = mocker.patch("uorbtrade.exchange.exchange.ExchangeWS")
     default_conf["runmode"] = RunMode.DRY_RUN
     default_conf["exchange"]["enable_ws"] = enable_ws
     # Force the exchange to "support" both watch endpoints regardless of the ccxt mock.
@@ -933,7 +933,7 @@ def test_validate_timeframes_failed(default_conf, mocker):
     default_conf["timeframe"] = "15s"
 
     with pytest.raises(
-        ConfigurationError, match=r"Timeframes < 1m are currently not supported by Freqtrade."
+        ConfigurationError, match=r"Timeframes < 1m are currently not supported by Uorbtrade."
     ):
         Exchange(default_conf)
 
@@ -3651,7 +3651,7 @@ def test_drop_incomplete_candle(
 def test_refresh_latest_ohlcv_funding_rate_schema(mocker, default_conf_usdt, testdatadir) -> None:
     """Live funding rate dataframes must be schema-identical to disk-loaded ones,
     including after a cache merge - otherwise strategies break mid-session."""
-    from freqtrade.data.history import get_datahandler
+    from uorbtrade.data.history import get_datahandler
 
     ohlcv = generate_test_data_raw("1h", 24, "2025-01-02 12:00:00+00:00")
     funding_data = [{"timestamp": x[0], "fundingRate": x[1]} for x in ohlcv]
@@ -3849,7 +3849,7 @@ async def test__async_get_candle_history(default_conf, mocker, caplog, exchange_
 
 
 async def test__async_kucoin_get_candle_history(default_conf, mocker, caplog):
-    from freqtrade.exchange.common import _reset_logging_mixin
+    from uorbtrade.exchange.common import _reset_logging_mixin
 
     _reset_logging_mixin()
     caplog.set_level(logging.INFO)
@@ -3892,7 +3892,7 @@ async def test__async_kucoin_get_candle_history(default_conf, mocker, caplog):
 
     msg = r"_async_get_candle_history\(\) returned exception: .*"
     msg2 = r"Applying DDosProtection backoff delay: .*"
-    with patch("freqtrade.exchange.common.asyncio.sleep"):
+    with patch("uorbtrade.exchange.common.asyncio.sleep"):
         for _ in range(3):
             with pytest.raises(DDosProtection, match=r"429 Too Many Requests"):
                 await exchange._async_get_candle_history(
@@ -4402,7 +4402,7 @@ async def test___async_get_candle_history_sort(default_conf, mocker, exchange_na
     ]
     exchange = get_patched_exchange(mocker, default_conf, exchange=exchange_name)
     exchange._api_async.fetch_ohlcv = AsyncMock(return_value=ohlcv)
-    sort_mock = mocker.patch("freqtrade.exchange.exchange.sorted", MagicMock(side_effect=sort_data))
+    sort_mock = mocker.patch("uorbtrade.exchange.exchange.sorted", MagicMock(side_effect=sort_data))
     # Test the OHLCV data sort
     res = await exchange._async_get_candle_history(
         "ETH/BTC", default_conf["timeframe"], CandleType.SPOT
@@ -4440,7 +4440,7 @@ async def test___async_get_candle_history_sort(default_conf, mocker, exchange_na
     ]
     exchange._api_async.fetch_ohlcv = AsyncMock(return_value=ohlcv)
     # Reset sort mock
-    sort_mock = mocker.patch("freqtrade.exchange.sorted", MagicMock(side_effect=sort_data))
+    sort_mock = mocker.patch("uorbtrade.exchange.sorted", MagicMock(side_effect=sort_data))
     # Test the OHLCV data sort
     res = await exchange._async_get_candle_history(
         "ETH/BTC", default_conf["timeframe"], CandleType.SPOT
@@ -4984,7 +4984,7 @@ def test_fetch_order(default_conf, mocker, exchange_name, caplog):
 
     api_mock.fetch_order = MagicMock(side_effect=ccxt.OrderNotFound("Order not found"))
     exchange = get_patched_exchange(mocker, default_conf, api_mock, exchange=exchange_name)
-    with patch("freqtrade.exchange.common.time.sleep") as tm:
+    with patch("uorbtrade.exchange.common.time.sleep") as tm:
         with pytest.raises(InvalidOrderException):
             exchange.fetch_order(order_id="_", pair="TKN/BTC")
         # Ensure backoff is called
@@ -7573,7 +7573,7 @@ def test_get_liquidation_price(
     default_conf_usdt["trading_mode"] = trading_mode
     default_conf_usdt["exchange"]["name"] = exchange_name
     default_conf_usdt["margin_mode"] = margin_mode
-    mocker.patch("freqtrade.exchange.gate.Gate.validate_ordertypes")
+    mocker.patch("uorbtrade.exchange.gate.Gate.validate_ordertypes")
     mocker.patch(f"{EXMS}.price_to_precision", lambda s, x, y, **kwargs: y)
     exchange = get_patched_exchange(mocker, default_conf_usdt, exchange=exchange_name)
 

@@ -13,7 +13,7 @@ jobs:
   release-pr:
     name: "Create release PR"
     runs-on: ubuntu-26.04
-    if: github.repository == 'freqtrade/freqtrade' && github.ref == 'refs/heads/develop'
+    if: github.repository == 'uorbtrade/uorbtrade' && github.ref == 'refs/heads/develop'
     environment:
       name: release
 
@@ -54,14 +54,14 @@ jobs:
       - name: Bump version
         id: version
         run: |
-          sed -i -E 's/^(__version__ = "[0-9.]+)-dev"/\1"/' freqtrade/__init__.py ft_client/freqtrade_client/__init__.py
-          FT_VERSION=$(grep -oP '^__version__ = "\K[^"]+' freqtrade/__init__.py)
+          sed -i -E 's/^(__version__ = "[0-9.]+)-dev"/\1"/' uorbtrade/__init__.py ft_client/uorbtrade_client/__init__.py
+          FT_VERSION=$(grep -oP '^__version__ = "\K[^"]+' uorbtrade/__init__.py)
           if [[ "$FT_VERSION" == *-dev ]]; then
             echo "Version ${FT_VERSION} still has the -dev suffix - aborting."
             exit 1
           fi
           echo "New Version: ${FT_VERSION}"
-          git commit -m "chore: bump version to $FT_VERSION" freqtrade/__init__.py ft_client/freqtrade_client/__init__.py
+          git commit -m "chore: bump version to $FT_VERSION" uorbtrade/__init__.py ft_client/uorbtrade_client/__init__.py
           echo "version=${FT_VERSION}" >> "$GITHUB_OUTPUT"
 
       - name: Build PR body

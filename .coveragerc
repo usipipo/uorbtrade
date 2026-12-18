@@ -1,7 +1,7 @@
 [run]
 omit =
     scripts/*
-    freqtrade/templates/*
-    freqtrade/vendor/*
-    freqtrade/__main__.py
+    uorbtrade/templates/*
+    uorbtrade/vendor/*
+    uorbtrade/__main__.py
     tests/*
